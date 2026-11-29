@@ -76,7 +76,7 @@ TYPEN ("t") UND IHRE FELDER (nur diese Typen gibt es)
 - "sign": rundes Tempolimit-Schild (passt sich selbst an)
 - "road": Name der aktuellen Straße. size, color, font, weight, align
 - "next": nächstes Tempolimit mit Entfernung. size
-- "navi": Navi-Anzeige mit Abbiege-Pfeil (auch Kreisverkehr), Entfernung und Straße; nur sichtbar bei laufender Route. size, lay ("quer" | "hoch" | "pfeil"), color (leer = wie im Navi), style ("klassisch" | "schlank" | "kontur" | "zeichen"), box (true/false)
+- "navi": Navi-Anzeige mit Abbiege-Pfeil (auch Kreisverkehr), Entfernung und Straße; nur sichtbar bei laufender Route. size, lay ("quer" | "hoch" | "pfeil"), color (leer = wie im Navi), style ("klassisch" | "schlank" | "kontur" | "zeichen"), box (true/false), part ("" = alles in einer Anzeige | "haupt" = nur die jetzige Abbiegung | "danach" = nur die Abbiegung danach, eigene große Anzeige). Für zwei getrennte Anzeigen nebeneinander: ein "navi" mit part "haupt" und ein zweites mit part "danach"
 - "image": nur wenn ich ein Bild mitgebe, "img" als data:-URL
 Weitere Felder bei allen: "rot" (Drehung), "op" (0 bis 1), "show": "always" | "over" (nur zu schnell) | "hasLimit".
 size ist die Schriftgröße in Prozent der Flächenhöhe. h muss mindestens size × 1,3 sein, sonst wird abgeschnitten. font: "sans","condensed","mono","serif". weight: 400, 600, 800 oder 900. align: "l","c","r". stc:true färbt nach Tempolimit (grün, gelb, rot).

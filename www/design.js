@@ -27,7 +27,7 @@
     sign: { w: 20, h: 20 },
     road: { w: 40, h: 8, size: 5, color: '#ffffff', font: 'sans', weight: 700, align: 'l' },
     next: { w: 30, h: 10, size: 4 },
-    navi: { w: 44, h: 18, size: 6, lay: 'quer', color: '', style: '', box: true }
+    navi: { w: 44, h: 18, size: 6, lay: 'quer', color: '', style: '', box: true, part: '' }
   };
 
   const DEMO = { navdist: '250 m', navturn: '⬅', navstreet: 'Hauptstraße', navremain: '12 km', navdur: '18 min', naveta: '14:32', speed: 87, kmh: 87, limit: 70, free: -17, alt: 78, dir: 45, dirname: 'NO', acc: 1.2, g: 0.2, max: 142, avg: 63, time: '1:42', day: 38.4, trip: 124.7, total: 48210, clock: '18:32', date: 'Sa., 21. Nov.', gps: 5, sat: '17/24', temp: 8, gust: 32, grade: 2.4, l100: 6.8 };
@@ -288,6 +288,7 @@
           case 'navi': {
             const nv = api.nav || (opts.edit ? { kind: 'roundabout', exit: 2, exitAng: 90, dNext: 350, street: 'Hauptstraße', then: { kind: 'left', d: 900 }, look: {} } : null);
             if (!nv) {
+              if (e.part === 'danach') { n.style.visibility = 'hidden'; o.last = ''; break; }
               if (e.idle === false) { n.style.visibility = 'hidden'; o.last = ''; break; }
               n.style.visibility = ''; if (o.last !== 'idle') { o.last = 'idle'; const q = n.querySelector('.dz-navi'); q.className = 'dz-navi dz-navi-' + (e.lay || 'quer') + ' dz-navi-idle' + (e.box ? ' dz-navi-box' : ''); q.innerHTML = '<i><span class="dz-ni">🧭</span></i><span><b>Kein Ziel</b><small>Tippen: Navi öffnen</small></span>'; }
               break;
@@ -295,14 +296,15 @@
             n.style.visibility = '';
             const lk = nv.look || {}, colr = e.color || ({ blau: '#7cc0ff', weiss: '#ffffff', gelb: '#ffd400', gruen: '#3ef08a', orange: '#ff9f1a' })[lk.col] || '#7cc0ff', sty = e.style || lk.style || 'klassisch';
             const dist = nv.dNext >= 1000 ? (nv.dNext / 1000).toFixed(nv.dNext >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.round(nv.dNext / 10) * 10 + ' m';
-            const th = (nv.then && lk.then !== 'aus' && e.then !== false) ? nv.then : null, fmD = (d) => (d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
-            const key = [nv.kind, nv.exit, nv.exitAng, dist, nv.street, colr, sty, e.lay, e.box, th ? th.kind + th.exit + fmD(th.d) : ''].join('|');
+            const th = (nv.then && lk.then !== 'aus' && (e.part === 'danach' || (e.then !== false && e.part !== 'haupt'))) ? nv.then : null, fmD = (d) => (d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
+            if (e.part === 'danach' && !th) { n.style.visibility = 'hidden'; o.last = ''; break; }
+            const key = [e.part, nv.kind, nv.exit, nv.exitAng, dist, nv.street, colr, sty, e.lay, e.box, th ? th.kind + th.exit + fmD(th.d) : ''].join('|');
             if (o.last !== key) {
-              o.last = key; const ic = api.navIcon ? api.navIcon(nv, { style: sty, col: colr, bg: '#0b1626' }) : '';
+              o.last = key; const ic = api.navIcon ? api.navIcon(e.part === 'danach' ? th : nv, { style: sty, col: colr, bg: '#0b1626' }) : '';
               n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '');
               const tic = th && api.navIcon ? api.navIcon(th, { style: sty, col: colr, bg: '#0b1626' }) : '';
               const thenH = th ? `<em class="nvthen">danach <u>${tic}</u> in ${fmD(th.d)}</em>` : '';
-              n.querySelector('.dz-navi').innerHTML = e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `<i>${ic}</i><span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>`;
+              n.querySelector('.dz-navi').innerHTML = e.part === 'danach' ? (e.lay === 'pfeil' ? `<i>${ic}</i>` : `<i>${ic}</i><span><small>danach in</small><b>${fmD(th.d)}</b></span>`) : e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `<i>${ic}</i><span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>`;
             }
             break;
           }
