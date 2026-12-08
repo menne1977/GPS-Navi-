@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+ <defs>
+  <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#e5322d"/></linearGradient>
+  <linearGradient id="rd" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a4a6a"/><stop offset="1" stop-color="#26344f"/></linearGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".45"/></filter>
+ </defs>
+ <g filter="url(#sh)">
+  <path d="M26 98 C20 80 54 88 58 76 C60 70 64 67 68 64" fill="none" stroke="#ffffff" stroke-opacity=".95" stroke-width="17" stroke-linecap="round"/>
+  <path d="M26 98 C20 80 54 88 58 76 C60 70 64 67 68 64" fill="none" stroke="url(#rd)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M26 98 C20 80 54 88 58 76 C60 70 64 67 68 64" fill="none" stroke="#ffd650" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4.5 4.5"/>
+ </g>
+ <ellipse cx="68" cy="68" rx="9" ry="3" fill="#000" opacity=".28"/>
+ <g filter="url(#sh)">
+  <path d="M68 18 C57 18 49 26 49 36 C49 49 68 68 68 68 C68 68 87 49 87 36 C87 26 79 18 68 18 Z" fill="url(#pin)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="68" cy="36" r="9.5" fill="#fff"/>
+  <path d="M68 29.5 L74 41 L68 38 L62 41 Z" fill="#1a73ff"/>
+ </g>
+</svg>
