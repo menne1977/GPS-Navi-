@@ -635,7 +635,7 @@
   async function needAcc() {
     if (!AppCtl) throw new Error('Das geht nur in der APK');
     const r = await AppCtl.accessEnabled();
-    if (!r.enabled) throw new Error('Die Bedienungshilfe ist aus. Schalte unter Einstellungen, Apps „Tacho“ in den Android-Bedienungshilfen ein.');
+    if (!r.enabled) throw new Error('Das Steuern anderer Apps ist in dieser Version ausgeschaltet (Android blockiert sonst die Installation).');
   }
   const UI = (x) => needAcc().then(() => AppCtl.ui(x));
   async function doSplit(a) {
@@ -650,7 +650,7 @@
     let acc = false; try { acc = (await AppCtl.accessEnabled()).enabled; } catch (e) { /* egal */ }
     if (acc) { await AppCtl.ui({ action: 'split' }).catch(() => {}); await sleep(1000); }
     try { await AppCtl.adjacent({ pkg }); } catch (e) { return 'Die App ist nicht startbar: ' + errMsg(e); }
-    return acc ? 'Geteilter Bildschirm mit ' + label + '.' : label + ' wird daneben geöffnet. Falls nichts passiert, schalte die Bedienungshilfe ein oder teile den Bildschirm über die App-Übersicht.';
+    return acc ? 'Geteilter Bildschirm mit ' + label + '.' : label + ' wird daneben geöffnet. Zum Teilen des Bildschirms nutze die App-Übersicht von Android.';
   }
   // ---------- Telefon ----------
   let pickList = null;
