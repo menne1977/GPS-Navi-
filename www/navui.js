@@ -65,7 +65,12 @@
 
   // ---------- Anzeige: Pfeil-Stil, Farbe, Größe, Hintergrund, Ansage, Platz im Tacho ----------
   const LOOK = {
-    style: [['klassisch', 'Klassisch'], ['schlank', 'Schlank'], ['kontur', 'Umriss'], ['zeichen', 'Zeichen']],
+    style: [['klassisch', 'Klassisch'], ['dick', 'Dick'], ['schlank', 'Schlank'], ['kontur', 'Umriss'], ['zeichen', 'Zeichen']],
+    view: [['voll', 'Karte als Vollbild, Anzeige darüber'], ['geteilt', 'Karte und Anzeige nebeneinander']],
+    anim: [['aus', 'Still'], ['lauf', 'Laufende Pfeile']],
+    lay: [['links', 'Pfeil links'], ['rechts', 'Pfeil rechts'], ['oben', 'Pfeil oben']],
+    me: [['pfeil', '➤ Pfeil'], ['punkt', '● Punkt'], ['auto', '🚗 Auto'], ['motorrad', '🏍 Motorrad'], ['profil', 'Wie Fahrzeug-Profil']],
+    mesz: [['klein', 'Klein'], ['normal', 'Normal'], ['gross', 'Groß']],
     col: [['blau', 'Blau'], ['weiss', 'Weiß'], ['gelb', 'Gelb'], ['gruen', 'Grün'], ['orange', 'Orange']],
     size: [['normal', 'Normal'], ['gross', 'Groß'], ['riesig', 'Sehr groß']],
     bg: [['dunkel', 'Dunkelblau'], ['schwarz', 'Schwarz'], ['hell', 'Hell']],
@@ -73,18 +78,20 @@
     dock: [['oben', 'Leiste oben im Tacho'], ['unten', 'Leiste unten im Tacho'], ['fenster', 'Schwebendes Fenster'], ['design', 'Nur im eigenen Tacho-Design'], ['aus', 'Aus']],
     then: [['an', 'Danach zeigen'], ['aus', 'Danach ausblenden']]
   };
-  const LOOKL = { style: 'Pfeil-Stil', col: 'Pfeil-Farbe', size: 'Schrift und Pfeil', bg: 'Hintergrund', ann: 'Erste Ansage vor dem Abbiegen', dock: 'Navi im Tacho', then: 'Nächste Abbiegung' };
+  const LOOKL = { style: 'Pfeil-Stil', col: 'Pfeil-Farbe', size: 'Schrift und Pfeil', bg: 'Hintergrund', ann: 'Erste Ansage vor dem Abbiegen', dock: 'Navi im Tacho', then: 'Nächste Abbiegung', view: 'Kartenansicht', anim: 'Pfeil-Animation', lay: 'Anordnung im Navi-Fenster', me: 'Symbol auf der Karte', mesz: 'Größe des Kartensymbols' };
   const COL = { blau: '#7cc0ff', weiss: '#ffffff', gelb: '#ffd400', gruen: '#3ef08a', orange: '#ff9f1a' };
   const SIZE = { normal: 1, gross: 1.3, riesig: 1.65 };
   const BG = { dunkel: ['#0b1626f0', '#ffffff', '#0b1626'], schwarz: ['#000000', '#ffffff', '#000000'], hell: ['#f2f5f8f5', '#0b1626', '#f2f5f8'] };
-  const look = () => Object.assign({ style: 'klassisch', col: 'blau', size: 'normal', bg: 'dunkel', ann: '500', dock: 'oben', then: 'an' }, A.S.navLook || {});
+  const look = () => Object.assign({ style: 'klassisch', col: 'blau', size: 'normal', bg: 'dunkel', ann: '500', dock: 'oben', then: 'an', view: 'voll', anim: 'aus', lay: 'links', me: 'pfeil', mesz: 'normal' }, A.S.navLook || {});
   function setLook(patch) { A.S.navLook = Object.assign(look(), patch); persist(); applyLook(); renderOpts(); if (N.st) paint(N.st); return 'Eingestellt.'; }
   const arrowCol = (l) => { const c = COL[l.col] || COL.blau; return l.bg === 'hell' && (l.col === 'weiss' || l.col === 'gelb') ? '#1a5fd6' : c; };
-  const iconOf = (st, small) => { const l = look(); return Nav.icon(st, { style: l.style, col: arrowCol(l), bg: BG[l.bg][2] }); };
+  const iconOf = (st, small) => { const l = look(); return Nav.icon(st, { style: l.style, col: arrowCol(l), bg: BG[l.bg][2], anim: l.anim }); };
   function applyLook() {
     const l = look(), r = document.documentElement.style;
     r.setProperty('--nv-scale', SIZE[l.size] || 1); r.setProperty('--nv-bg', BG[l.bg][0]); r.setProperty('--nv-txt', BG[l.bg][1]); r.setProperty('--nv-col', arrowCol(l));
-    document.body.classList.toggle('nv-nothen', l.then === 'aus');
+    document.body.classList.toggle('nv-nothen', l.then === 'aus'); document.body.classList.toggle('nv-voll', l.view !== 'geteilt');
+    try { window.dispatchEvent(new Event('resize')); } catch (_) { /* egal */ }
+    ['links', 'rechts', 'oben'].forEach((q) => document.body.classList.toggle('nv-lay-' + q, (l.lay || 'links') === q));
     document.body.classList.toggle('nv-big', l.size !== 'normal');
     dock();
   }
@@ -142,7 +149,7 @@
   }
   function optsHTML() {
     const o = opts(), l = look(), fd = fold();
-    const chips = (k, list, on, attr) => `<div class="nsG"><small>${(attr === 'k' ? LBL : LOOKL)[k]}</small><div class="nsC">${list.map(([v, t]) => `<button class="nsChip${on(v) ? ' on' : ''}" data-${attr}="${k}" data-v="${v}">${k === 'style' ? `<i class="nvchip">${Nav.icon({ kind: 'right' }, { style: v, col: arrowCol(l), bg: BG[l.bg][2] })}</i>` : ''}${t}</button>`).join('')}</div></div>`;
+    const chips = (k, list, on, attr) => `<div class="nsG"><small>${(attr === 'k' ? LBL : LOOKL)[k]}</small><div class="nsC">${list.map(([v, t]) => `<button class="nsChip${on(v) ? ' on' : ''}" data-${attr}="${k}" data-v="${v}">${k === 'style' ? `<i class="nvchip">${Nav.icon({ kind: 'right' }, { style: v, col: arrowCol(l), bg: BG[l.bg][2], anim: l.anim })}</i>` : ''}${t}</button>`).join('')}</div></div>`;
     const route = Object.keys(OPT).filter((k) => o.veh === 'fuss' ? k === 'veh' : !(k === 'curves' && o.veh !== 'motorrad'))
       .map((k) => chips(k, OPT[k], (v) => ((k === 'scenic' || k === 'avoid') ? (o[k] || []).includes(v) : o[k] === v), 'k')).join('');
     const lk = Object.keys(LOOK).map((k) => chips(k, LOOK[k], (v) => String(l[k]) === v, 'l')).join('')
@@ -600,7 +607,7 @@
   let lastKey = '';
   function paint(s) {
     const lv = A.live ? A.live() : null;
-    const key = [s.kind, s.exit, s.exitAng, Nav.fmtDist(s.dNext), s.street || s.text, s.then ? s.then.kind + Nav.fmtDist(s.then.d) : '', look().style, look().col, look().bg].join('|');
+    const key = [s.kind, s.exit, s.exitAng, Nav.fmtDist(s.dNext), s.street || s.text, s.then ? s.then.kind + Nav.fmtDist(s.then.d) : '', look().style, look().col, look().bg, look().anim].join('|');
     if (key !== lastKey) { lastKey = key; const h = bannerHTML(s); $('nmBan').innerHTML = h; $('nsBan').innerHTML = h; }
     $('nmRem').textContent = Nav.fmtDist(s.remain); $('nmEta').textContent = 'an ' + eta(s.remainT); $('nmDir').textContent = lv ? lv.dir : '';
     dock();
@@ -757,12 +764,38 @@
     // Fahrzeug oder Fußgänger
     g.save(); g.translate(cx, cy); g.rotate((north && hd != null ? hd * Math.PI / 180 : 0) - dirOff()); g.fillStyle = th.car; g.strokeStyle = '#fff'; g.lineWidth = 2.5;
     if (walk) { g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -22); g.lineTo(7, -11); g.lineTo(-7, -11); g.closePath(); g.fill(); g.stroke(); }
-    else { g.beginPath(); g.moveTo(0, -17); g.lineTo(12, 13); g.lineTo(0, 7); g.lineTo(-12, 13); g.closePath(); g.fill(); g.stroke(); }
+    else drawMe(g, th);
     g.restore();
     // GPS-Plakette
     { const t = 'GPS ±' + Math.round(acc) + ' m', col = acc > 30 ? '#ff4d4f' : acc > 12 ? '#f5b301' : '#22c55e'; g.font = 'bold 13px sans-serif'; const tw = g.measureText(t).width + 24; g.fillStyle = '#000000aa'; g.beginPath(); if (g.roundRect) g.roundRect(10, 10, tw, 26, 13); else g.rect(10, 10, tw, 26); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(22, 23, 4.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, 31, 24); }
     // Maßstab
     const bar = [50, 100, 200, 500, 1000, 2000, 5000].find((m) => m * sc > 60) || 5000; g.fillStyle = th.core; g.fillRect(12, H - 18, bar * sc, 3); g.font = '12px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(bar >= 1000 ? bar / 1000 + ' km' : bar + ' m', 12, H - 24);
+  }
+
+  // ---------- Symbol auf der Karte: Pfeil, Punkt, Auto oder Motorrad von oben ----------
+  function drawMe(g, th) {
+    const l = look(); let k = l.me || 'pfeil'; if (k === 'profil') k = A.S.veh === 'motorrad' || A.S.veh === 'motoranhaenger' ? 'motorrad' : 'auto';
+    const z = { klein: 0.75, normal: 1, gross: 1.4 }[l.mesz] || 1; g.scale(z, z);
+    const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+    g.lineJoin = 'round';
+    if (k === 'punkt') {
+      g.beginPath(); g.moveTo(0, -24); g.lineTo(9, -10); g.lineTo(-9, -10); g.closePath(); g.fillStyle = th.car; g.fill(); g.stroke();
+      g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fillStyle = th.car; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#fff'; g.stroke();
+    } else if (k === 'auto') {
+      g.shadowColor = '#0008'; g.shadowBlur = 8;
+      g.fillStyle = '#0d0f14'; [[-14, -20], [8, -20], [-14, 9], [8, 9]].forEach((w) => { rr(w[0], w[1], 6, 13, 2); g.fill(); });
+      g.shadowBlur = 8; rr(-11, -27, 22, 54, 9); g.fillStyle = th.car; g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#fff'; g.stroke(); g.shadowBlur = 0;
+      g.fillStyle = 'rgba(8,16,28,.82)'; g.beginPath(); g.moveTo(-8, -9); g.lineTo(8, -9); g.lineTo(7, -17); g.lineTo(-7, -17); g.closePath(); g.fill();
+      rr(-8, -7, 16, 13, 3); g.fill(); g.beginPath(); g.moveTo(-8, 8); g.lineTo(8, 8); g.lineTo(7, 14); g.lineTo(-7, 14); g.closePath(); g.fill();
+      g.fillStyle = '#ffe9a0'; rr(-9, -26, 5, 3.5, 1.5); g.fill(); rr(4, -26, 5, 3.5, 1.5); g.fill(); g.fillStyle = '#ff4d4f'; rr(-9, 23, 5, 3, 1.2); g.fill(); rr(4, 23, 5, 3, 1.2); g.fill();
+    } else if (k === 'motorrad') {
+      g.shadowColor = '#0008'; g.shadowBlur = 8;
+      g.fillStyle = '#0d0f14'; rr(-3.5, -29, 7, 15, 3); g.fill(); rr(-3.5, 14, 7, 15, 3); g.fill();
+      g.shadowBlur = 0; g.strokeStyle = '#0d0f14'; g.lineWidth = 3; g.beginPath(); g.moveTo(-15, -14); g.lineTo(15, -14); g.stroke();
+      g.fillStyle = th.car; g.lineWidth = 2.2; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(0, -23); g.bezierCurveTo(9, -14, 8, 6, 5, 20); g.lineTo(-5, 20); g.bezierCurveTo(-8, 6, -9, -14, 0, -23); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(8,16,28,.85)'; g.beginPath(); g.ellipse(0, 1, 8.5, 5.5, 0, 0, 7); g.fill(); g.fillStyle = '#e9eef6'; g.beginPath(); g.arc(0, -3, 5.5, 0, 7); g.fill(); g.strokeStyle = '#0d0f14'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#ffe9a0'; g.beginPath(); g.arc(0, -25, 2.5, 0, 7); g.fill();
+    } else { g.beginPath(); g.moveTo(0, -17); g.lineTo(12, 13); g.lineTo(0, 7); g.lineTo(-12, 13); g.closePath(); g.fill(); g.stroke(); }
   }
 
   function navState() { const s = N.st; if (!N.route || !s) return null; return { kind: s.kind, exit: s.exit, exitAng: s.exitAng, dNext: s.dNext, street: s.street || s.text || '', then: s.then, remain: s.remain, remainT: s.remainT, look: look() }; }

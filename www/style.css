@@ -426,3 +426,27 @@ body.land.nv-dock .nvD{font-size:min(calc(24px*var(--nv-scale,1)),17cqw)}
 #npLanes i{font-style:normal;min-width:34px;height:46px;padding:0 4px;border-radius:8px;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ffffff55;background:#16233a}
 #npLanes i.on{color:#fff;background:#2f8bff;border-color:#9cc8ff}
 #npBtns{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+
+/* laufende Abbiege-Pfeile (von unten bis zur Spitze) */
+.nvflow{animation:nvflow .85s linear infinite}
+@keyframes nvflow{to{stroke-dashoffset:-40}}
+@media (prefers-reduced-motion:reduce){.nvflow{animation:none}}
+/* Anordnung im Navi-Fenster */
+body.nv-lay-rechts .nvBan{flex-direction:row-reverse}
+body.nv-lay-oben .nvBan{flex-direction:column;text-align:center;gap:.2em}
+body.nv-lay-oben .nvT{align-items:center}
+body.nv-lay-oben .nvN{align-self:stretch}
+
+/* Kartenansicht als Vollbild, Anzeige schwebt darüber */
+body.nv-voll #navscreen:not([hidden]){display:flex!important;flex-direction:column;gap:8px}
+body.nv-voll #nsMapW{position:absolute!important;inset:0;margin:0!important;border-radius:0;border:0;z-index:0}
+body.nv-voll #nsMapW #nsMap{border-radius:0}
+body.nv-voll #nsTop,body.nv-voll #nsLive,body.nv-voll #nsBot{position:relative;z-index:2;margin-top:0}
+body.nv-voll #nsBot{margin-top:auto}
+body.nv-voll #nsTop{box-shadow:0 8px 28px #000a}
+body.nv-voll.land #nsTop,body.nv-voll.land #nsLive,body.nv-voll.land #nsBot{width:min(46%,580px)}
+body.nv-voll #nsSearch{z-index:3}
+body.nv-lay-oben .nvI{width:auto!important;height:calc(46px*var(--nv-scale,1))!important;flex:none}
+body.nv-lay-oben .nvI svg,body.nv-lay-oben .nvI .nvico{height:100%;width:auto}
+body.nv-lay-oben .nvBan{align-items:center}
+body.nv-lay-oben .nvT{width:100%;min-width:0}

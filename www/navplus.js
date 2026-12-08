@@ -341,13 +341,42 @@
     const travel = k < step.i ? bearing(Q, P0) : bearing(rt.shape[Math.max(0, step.i - 1)], P0);
     return lanesFromWays(j.elements || [], Q, travel);
   }
+  // Großer Kreisverkehr: Ring, Zufahrt, gewählte Ausfahrt und Ausfahrt-Nummer
+  function drawRound(g, W, rt, st, c, a, inB) {
+    const eI = Math.min(st.exitI != null ? st.exitI : st.i + 3, rt.shape.length - 1), cosL = Math.cos(c.lat * RAD);
+    const M = (p) => [(p.lon - c.lon) * 111320 * cosL, (p.lat - c.lat) * 111320];
+    const p0 = M(rt.shape[st.i]), p2 = M(rt.shape[eI]), pm = M(rt.shape[Math.min(eI, Math.max(st.i, Math.round((st.i + eI) / 2)))]);
+    let cx0, cy0, R = 14;
+    const dd = 2 * (p0[0] * (pm[1] - p2[1]) + pm[0] * (p2[1] - p0[1]) + p2[0] * (p0[1] - pm[1]));
+    if (Math.abs(dd) > 1e-3 && eI - st.i >= 2) {
+      cx0 = ((p0[0] ** 2 + p0[1] ** 2) * (pm[1] - p2[1]) + (pm[0] ** 2 + pm[1] ** 2) * (p2[1] - p0[1]) + (p2[0] ** 2 + p2[1] ** 2) * (p0[1] - pm[1])) / dd;
+      cy0 = ((p0[0] ** 2 + p0[1] ** 2) * (p2[0] - pm[0]) + (pm[0] ** 2 + pm[1] ** 2) * (p0[0] - p2[0]) + (p2[0] ** 2 + p2[1] ** 2) * (pm[0] - p0[0])) / dd;
+      R = Math.hypot(p0[0] - cx0, p0[1] - cy0);
+    }
+    if (!(R > 5 && R < 80) || cx0 == null) { R = 14; const ab = (inB || 0); cx0 = Math.sin(ab) * R * -1 * 0; cy0 = R; const ux = Math.sin(inB), uy = Math.cos(inB); cx0 = ux * R; cy0 = uy * R; }
+    const sc = Math.min(3.2, (W * 0.27) / Math.max(R, 8)), ox = W / 2, oy = W * 0.84;
+    const T = (x, y) => { const rx = x * Math.cos(inB) - y * Math.sin(inB), ry = x * Math.sin(inB) + y * Math.cos(inB); return [ox + rx * sc, oy - ry * sc]; };
+    const [rx, ry] = T(cx0, cy0), rad = R * sc, rw = Math.max(10, Math.min(18, rad * 0.5));
+    g.strokeStyle = '#26364f'; g.lineWidth = rw + 6; g.beginPath(); g.arc(rx, ry, rad, 0, 7); g.stroke();
+    g.strokeStyle = '#5b6b86'; g.lineWidth = rw; g.beginPath(); g.arc(rx, ry, rad, 0, 7); g.stroke();
+    const path = (i0, i1, col, w) => { g.beginPath(); for (let i = i0; i <= i1; i++) { const q = M(rt.shape[i]), [x, y] = T(q[0], q[1]); if (i === i0) g.moveTo(x, y); else g.lineTo(x, y); } g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+    path(a, st.i, '#7a8aa6', rw * 0.7);
+    let b = eI; while (b < rt.shape.length - 1 && rt.cum[b] - rt.cum[eI] < 45) b++;
+    path(st.i, b, '#7cc0ff', rw * 0.55);
+    const q1 = M(rt.shape[b]), q0 = M(rt.shape[Math.max(eI, b - 1)]), [ex, ey] = T(q1[0], q1[1]), [px, py] = T(q0[0], q0[1]), an = Math.atan2(ey - py, ex - px);
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(ex + Math.cos(an) * 15, ey + Math.sin(an) * 15); g.lineTo(ex + Math.cos(an + 2.5) * 16, ey + Math.sin(an + 2.5) * 16); g.lineTo(ex + Math.cos(an - 2.5) * 16, ey + Math.sin(an - 2.5) * 16); g.closePath(); g.fill();
+    if (st.exit) { g.fillStyle = '#fff'; g.font = 'bold ' + Math.round(Math.max(18, rad * 0.9)) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(st.exit), rx, ry + 1); }
+    const [sx, sy] = T(p0[0], p0[1]); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.fill();
+  }
   function drawJunction(s, rt) {
-    const cv = $('npJct'); if (!cv) return; const g = cv.getContext('2d'), W = cv.width, st = s.step;
+    const cv = $('npJct'); if (!cv) return; { const want = s.step.kind === 'roundabout' ? 224 : 132; if (cv.width !== want) { cv.width = cv.height = want; cv.style.width = cv.style.height = want + 'px'; } }
+    const g = cv.getContext('2d'), W = cv.width, st = s.step;
     g.clearRect(0, 0, W, W); g.fillStyle = 'rgba(11,22,38,.92)'; g.beginPath(); g.roundRect(0, 0, W, W, 18); g.fill();
     const c = rt.shape[Math.min(st.i, rt.shape.length - 1)]; let a = st.i; while (a > 0 && rt.cum[st.i] - rt.cum[a] < 70) a--; let b = st.i; while (b < rt.shape.length - 1 && rt.cum[b] - rt.cum[st.i] < 70) b++;
     const inB = bearing(rt.shape[a], c) * RAD, sc = 0.78, cx = W / 2, cy = W * 0.62, cosL = Math.cos(c.lat * RAD);
     const T = (p) => { const dx = (p.lon - c.lon) * 111320 * cosL, dy = (p.lat - c.lat) * 111320, rx = dx * Math.cos(inB) - dy * Math.sin(inB), ry = dx * Math.sin(inB) + dy * Math.cos(inB); return [cx + rx * sc, cy - ry * sc]; };
     g.lineCap = 'round'; g.lineJoin = 'round';
+    if (st.kind === 'roundabout') return drawRound(g, W, rt, st, c, a, inB);
     const line = (i0, i1, col, w) => { g.beginPath(); for (let i = i0; i <= i1; i++) { const [x, y] = T(rt.shape[i]); if (i === i0) g.moveTo(x, y); else g.lineTo(x, y); } g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
     line(a, st.i, '#5b6b86', 9); line(st.i, b, '#7cc0ff', 9);
     const [ex, ey] = T(rt.shape[b]), [px, py] = T(rt.shape[Math.max(st.i, b - 1)]), an = Math.atan2(ey - py, ex - px);
@@ -357,7 +386,7 @@
   const TURNK = ['left', 'right', 'slight_left', 'slight_right', 'sharp_left', 'sharp_right', 'straight', 'uturn'];
   function onTick(s) {
     if (!N.route || !s || !s.step || !ensurePanel()) return;
-    const st = s.step, near = s.dNext <= 450 && s.dNext > 5 && st.kind !== 'arrive' && st.kind !== 'depart' && st.kind !== 'roundabout';
+    const st = s.step, near = s.dNext <= 450 && s.dNext > 5 && st.kind !== 'arrive' && st.kind !== 'depart';
     if (!near || N.srch) { panel.hidden = true; return; }
     const key = Math.round(st.at), jct = s.dNext <= 280;
     let lanes = LC[key];
