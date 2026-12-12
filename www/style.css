@@ -450,3 +450,5 @@ body.nv-lay-oben .nvI{width:auto!important;height:calc(46px*var(--nv-scale,1))!i
 body.nv-lay-oben .nvI svg,body.nv-lay-oben .nvI .nvico{height:100%;width:auto}
 body.nv-lay-oben .nvBan{align-items:center}
 body.nv-lay-oben .nvT{width:100%;min-width:0}
+
+.dz-navi .nvthen u{height:3.2em;width:3.2em} .dz-navi .nvthen{gap:.5em;justify-content:center}
