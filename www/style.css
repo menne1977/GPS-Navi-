@@ -462,3 +462,11 @@ body.nv-lay-oben .nvT{width:100%;min-width:0}
 .dz-navi-gleich .nvthen{justify-content:center;font-size:min(.42em,7cqw)}
 .dz-navi-gleich .nvthen u{height:1.7em;width:1.7em}
 .dz-navi-hoch .nvthen{font-size:min(.62em,8.4cqw);gap:.3em} .dz-navi-hoch .nvthen u{height:2.8em;width:2.8em}
+
+/* Navi: obere und untere Haelfte gleich gross (halb:true) */
+.dz-navi-hoch.dz-navi-halb{justify-content:space-evenly;gap:0}
+.dz-navi-hoch.dz-navi-halb i{flex:none;height:22cqh;max-height:none}
+.dz-navi-hoch.dz-navi-halb b{font-size:min(.7em,19cqw)}
+.dz-navi-hoch.dz-navi-halb small{font-size:min(.38em,7.5cqw);-webkit-line-clamp:1}
+.dz-navi-hoch.dz-navi-halb .nvthen{flex-direction:column;gap:0;font-size:min(.5em,13cqw);margin-top:.3em;padding-top:.4em;line-height:1.05}
+.dz-navi-hoch.dz-navi-halb .nvthen u{order:-1;height:22cqh;width:auto;aspect-ratio:1;margin-bottom:.1em}

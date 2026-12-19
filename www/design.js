@@ -299,7 +299,7 @@
             const key = [nv.kind, nv.exit, nv.exitAng, dist, nv.street, colr, sty, e.lay, e.box, lk.anim, th ? th.kind + th.exit + fmD(th.d) : ''].join('|');
             if (o.last !== key) {
               o.last = key; const ic = api.navIcon ? api.navIcon(nv, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
-              n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '');
+              n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '') + (e.halb ? ' dz-navi-halb' : '');
               const tic = th && api.navIcon ? api.navIcon(th, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
               const thenH = th ? `<em class="nvthen">danach <u>${tic}</u> in ${fmD(th.d)}</em>` : '';
               n.querySelector('.dz-navi').innerHTML = e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `<i>${ic}</i><span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>`;
