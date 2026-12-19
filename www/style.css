@@ -461,4 +461,4 @@ body.nv-lay-oben .nvT{width:100%;min-width:0}
 .dz-navi-gleich small{font-size:min(.5em,9cqw);width:100%}
 .dz-navi-gleich .nvthen{justify-content:center;font-size:min(.42em,7cqw)}
 .dz-navi-gleich .nvthen u{height:1.7em;width:1.7em}
-.dz-navi-hoch .nvthen{font-size:min(.5em,8.6cqw)} .dz-navi-hoch .nvthen u{height:1.9em;width:1.9em}
+.dz-navi-hoch .nvthen{font-size:min(.62em,8.4cqw);gap:.3em} .dz-navi-hoch .nvthen u{height:2.8em;width:2.8em}
