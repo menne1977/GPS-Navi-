@@ -282,7 +282,7 @@
         } else n.style.visibility = 'visible';
         const col = e.stc ? 'var(--st)' : e.color;
         switch (e.t) {
-          case 'value': { const v = api.get(e.src); const txt = v.n != null ? fmtN(v.n, e.dec, e.pad) : (v.t != null ? v.t : '–'); if (o.last !== txt) { o.inner.textContent = txt; o.last = txt; } n.style.color = col; break; }
+          case 'value': { const v = api.get(e.src); const txt = v.n != null ? fmtN(v.n, e.dec, e.pad) : (v.t != null ? v.t : '–'); if (o.last !== txt) { o.inner.textContent = txt; o.last = txt; } let cc = col; if (e.warn && api.limitKmh != null) { const kv = api.get('kmh'), ov = (kv && kv.n != null ? kv.n : 0) - api.limitKmh, w = typeof e.warn === 'object' ? e.warn : {}; if (ov >= (w.at || 10)) cc = w.r || '#ff3b30'; else if (ov > 0.5) cc = w.o || '#ff8c1a'; } n.style.color = cc; break; }
           case 'road': { const t = api.road ? (api.road.name || api.road.ref || '') : ''; if (o.last !== t) { o.inner.textContent = t; o.last = t; } break; }
           case 'sign': api.signHTML(api.limitObj, n.querySelector('.sign')); break;
           case 'navi': {

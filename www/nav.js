@@ -453,7 +453,7 @@
       this.state = {
         off: this.off >= 3, along, remain, remainT: remain * rate, step, dNext, kind: step.kind, arrow: ARROW[step.kind] || '⬆', exit: step.exit || 0, exitAng: step.exitAng,
         then: (this.rt.steps[ni + 1] && step.kind !== 'arrive') ? { arrow: ARROW[this.rt.steps[ni + 1].kind] || '⬆', d: Math.max(0, this.rt.steps[ni + 1].at - along), kind: this.rt.steps[ni + 1].kind, exit: this.rt.steps[ni + 1].exit || 0, exitAng: this.rt.steps[ni + 1].exitAng } : null,
-        street: step.street, text: step.text, arrived: this.arrived, say, pos: { lat, lon }, dev: best.d, snap: best.d <= limit ? { lat: best.lat, lon: best.lon } : null
+        street: step.street, text: step.text, arrived: this.arrived, say, pos: { lat, lon }, dev: best.d, snap: best.d <= limit ? { lat: best.lat, lon: best.lon, hd: (() => { const p = { lat: best.lat, lon: best.lon }, sh = this.rt.shape; for (let j = best.k + 1; j < Math.min(sh.length, best.k + 40); j++) if (hav(p.lat, p.lon, sh[j].lat, sh[j].lon) >= 25) return bearing(p, sh[j]); return best.k + 1 < sh.length ? bearing(sh[best.k], sh[best.k + 1]) : null; })() } : null
       };
       return this.state;
     }

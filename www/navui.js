@@ -620,7 +620,7 @@
   }
   function onFix() {
     tick(); if (N.open && !N.route) gpsInfo();
-    if (A.R.lat != null) { const sn = X().snap !== 'aus' && N.st && N.st.snap && !N.st.off ? N.st.snap : null; N.fx = { t: performance.now(), lat: sn ? sn.lat : A.R.lat, lon: sn ? sn.lon : A.R.lon, sp: A.R.speed || 0, hd: A.heading() }; }
+    if (A.R.lat != null) { const sn = X().snap !== 'aus' && N.st && N.st.snap && !N.st.off ? N.st.snap : null; if (sn && sn.hd != null) { A.R.routeHd = sn.hd; A.R.routeHdT = Date.now(); } N.fx = { t: performance.now(), lat: sn ? sn.lat : A.R.lat, lon: sn ? sn.lon : A.R.lon, sp: (A.R.speed || 0) / 3.6, hd: A.heading() }; }
     live();
   }
   // ---------- Flüssige Ansicht: zwischen den GPS-Punkten weiterrechnen ----------
@@ -652,7 +652,7 @@
     const dt = Math.min(1.3, (performance.now() - f.t) / 1000);
     if (f.sp > 1 && f.hd != null) { const d = f.sp * dt, a = f.hd * Math.PI / 180; lat += Math.cos(a) * d / 111320; lon += Math.sin(a) * d / (111320 * Math.cos(f.lat * Math.PI / 180)); }
     const tgt = f.hd == null ? (N.view ? N.view.hd : 0) : f.hd; let h = N.view ? N.view.hd : tgt;
-    let df = ((tgt - h + 540) % 360) - 180; h = (h + df * 0.18 + 360) % 360;
+    let df = ((tgt - h + 540) % 360) - 180; if (Math.abs(df) > 0.3) h = (h + df * 0.12 + 360) % 360;
     N.view = { lat, lon, hd: h }; return N.view;
   }
 

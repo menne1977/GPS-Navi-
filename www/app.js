@@ -143,7 +143,9 @@
     R.speed = v; R.acc = c.accuracy;
     heroTarget = v * fu(); // Tempo sofort anzeigen, vor der schweren Auswertung
     if (Math.abs(heroTarget - heroShown) > 40 || heroShown === 0) heroShown = heroTarget;
-    if (c.heading != null && !isNaN(c.heading) && v > 4) { R.heading = c.heading; R.headT = Date.now(); }
+    if (c.heading != null && !isNaN(c.heading) && v > 6) { R.heading = c.heading; R.headT = Date.now(); }
+    else if (v > 6 && R.hdP && c.accuracy < 30) { const dd = hav2(R.hdP.lat, R.hdP.lon, c.latitude, c.longitude); if (dd > 12) { R.heading = brg2(R.hdP, { lat: c.latitude, lon: c.longitude }); R.headT = Date.now(); R.hdP = { lat: c.latitude, lon: c.longitude }; } }
+    if (!R.hdP || v <= 6) R.hdP = { lat: c.latitude, lon: c.longitude };
     if (c.msl != null || c.ell != null) { R.altMsl = c.msl; R.altEll = c.ell; R.altApprox = false; }
     else if (c.altitude != null && !isNaN(c.altitude)) { R.altMsl = c.altitude; R.altEll = null; R.altApprox = false; }
     const av = altVals(); R.alt = av.sel;
@@ -203,16 +205,25 @@
     R.g = Math.hypot(a.x || 0, a.y || 0, a.z || 0) / 9.81;
     if (R.g > R.gPeak) R.gPeak = R.g;
   });
+  const hav2 = (la1, lo1, la2, lo2) => { const r = Math.PI / 180, x = (lo2 - lo1) * r * Math.cos((la1 + la2) * r / 2), y = (la2 - la1) * r; return Math.sqrt(x * x + y * y) * 6371000; };
+  const brg2 = (p, q) => { const r = Math.PI / 180, y = Math.sin((q.lon - p.lon) * r) * Math.cos(q.lat * r), x = Math.cos(p.lat * r) * Math.sin(q.lat * r) - Math.sin(p.lat * r) * Math.cos(q.lat * r) * Math.cos((q.lon - p.lon) * r); return (Math.atan2(y, x) / r + 360) % 360; };
   let absSeen = false;
   function ori(e, abs) {
     if (abs) absSeen = true; else if (absSeen) return;
+    if (R.compassT && performance.now() - R.compassT < 3000) return; // eigener Kompass aktiv
     let h = null;
     if (e.webkitCompassHeading != null) h = e.webkitCompassHeading;
     else if (e.alpha != null) h = (360 - e.alpha + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
     if (h != null) R.compass = h;
   }
   addEventListener('deviceorientationabsolute', (e) => ori(e, true)); addEventListener('deviceorientation', (e) => ori(e, false));
-  const headingRaw = () => (R.heading != null && Date.now() - R.headT < 8000 && R.speed > 4) ? R.heading : (R.compass != null ? R.compass : (R.heading != null && Date.now() - R.headT < 8000 ? R.heading : null));
+  // Fahrtrichtung: im Fahren der GPS-Kurs (bei Navigation die Richtung der Strasse),
+  // beim Stehen bleibt die letzte Richtung 90 s stehen, erst danach der Kompass.
+  const headingRaw = () => {
+    if (R.routeHd != null && Date.now() - R.routeHdT < 3000 && R.speed > 6) return R.routeHd;
+    if (R.heading != null && Date.now() - R.headT < 90000) return R.heading;
+    return R.compass != null ? R.compass : null;
+  };
   const headingNow = () => R.hd != null ? R.hd : headingRaw();
 
   // ---------- Tempolimit ----------
@@ -319,7 +330,7 @@
     const txt = S.decimals ? fmt(heroShown, 1) : String(Math.round(heroShown));
     const el = $('#speed'); if (el.textContent !== txt) el.textContent = txt;
     const hr = headingRaw();
-    if (hr != null) { if (R.hd == null) R.hd = hr; else { let d = ((hr - R.hd + 540) % 360) - 180; if (Math.abs(d) > 0.2) R.hd = (R.hd + d * Math.min(1, dt * 12) + 360) % 360; } }
+    if (hr != null) { if (R.hd == null) R.hd = hr; else { let d = ((hr - R.hd + 540) % 360) - 180; if (Math.abs(d) > 0.5) R.hd = (R.hd + d * Math.min(1, dt * (Math.abs(d) > 45 ? 6 : 3)) + 360) % 360; } }
     if (t - (R.tileT || 0) > 120 && S.tiles.includes('dir')) { R.tileT = t; renderTiles(); }
     if (cur) cur.m.update(designApi());
     requestAnimationFrame(heroLoop);
@@ -496,11 +507,11 @@
   const mirrorDesign = (d) => (DFiles ? DFiles.save({ name: d.name, text: JSON.stringify(d) }).catch(() => null) : Promise.resolve(null));
   { const put0 = Design.Store.put; Design.Store.put = async (d) => { const r = await put0(d); mirrorDesign(d); return r; }; }
   // Mitgelieferte Navi-Designs (www/vorlagen) einmalig in die Design-Liste übernehmen
-  const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
+  const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Navi-Drei', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
   async function installNaviTpl(force) {
-    if (!force && S.naviTpl === 5) return 0; let n = 0;
+    if (!force && S.naviTpl === 6) return 0; let n = 0;
     for (const f of NAVI_TPL) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
-    S.naviTpl = 5; save(true); return n;
+    S.naviTpl = 6; save(true); return n;
   }
   setTimeout(() => installNaviTpl(false).then((n) => { if (n) toast('Neue Tacho-Designs sind da (Antippen wechselt die Werte): Einstellungen → Tacho-Designs.', 7000); }).catch(() => {}), 2500);
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.dz-navi') && window.NavUI) NavUI.show(); });
