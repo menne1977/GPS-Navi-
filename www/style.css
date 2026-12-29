@@ -514,3 +514,7 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 .dz-navi-hoch.dz-navi-halb.dz-navi-vor small{font-size:min(.5em,9.5cqw,8cqh)}
 .dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen{font-size:min(.72em,16cqw,11.5cqh);margin-top:0;padding-top:.12em;line-height:1}
 .dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen u{height:18cqh}
+
+/* Navi quer mit Vorschau: mehr Platz für Entfernung und "danach" */
+.dz-navi-quer.dz-navi-vor{gap:2cqw} .dz-navi-quer.dz-navi-vor i{max-width:20cqw} .dz-navi-quer.dz-navi-vor .nvvor{width:27cqw}
+.dz-navi-quer.dz-navi-vor .nvthen{font-size:min(.7em,4.3cqw,13cqh)} .dz-navi-quer.dz-navi-vor small{font-size:min(.8em,5.4cqw,13cqh)}
