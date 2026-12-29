@@ -534,3 +534,7 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 .dz-navi-spur em.nvthen span{align-items:flex-start}
 .dz-navi-spur em.nvthen strong{font-size:1.6em;color:#fff;white-space:nowrap}
 .dz-navi-spur.dz-navi-idle{justify-content:center;align-items:center}
+
+/* Scroll-Bereich in Designs: weitere Werte nach oben schieben */
+.dz-el.dz-scroll{display:block;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.dz-scroll::-webkit-scrollbar{width:4px} .dz-scroll::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:4px}

@@ -512,9 +512,9 @@
   // Mitgelieferte Navi-Designs (www/vorlagen) einmalig in die Design-Liste übernehmen
   const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Cockpit', 'Tacho-Cockpit-Spur', 'Tacho-Cockpit-Hoch', 'Tacho-Navi-Drei', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
   async function installNaviTpl(force) {
-    if (!force && S.naviTpl === 10) return 0; let n = 0;
-    for (const f of (!force && S.naviTpl === 9 ? ['Tacho-Cockpit-Spur'] : !force && S.naviTpl === 8 ? ['Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : !force && S.naviTpl >= 6 ? ['Tacho-Navi-Drei', 'Tacho-Cockpit', 'Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : NAVI_TPL)) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
-    S.naviTpl = 10; save(true); return n;
+    if (!force && S.naviTpl === 11) return 0; let n = 0;
+    for (const f of (!force && (S.naviTpl === 9 || S.naviTpl === 10) ? ['Tacho-Cockpit-Spur'] : !force && S.naviTpl === 8 ? ['Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : !force && S.naviTpl >= 6 ? ['Tacho-Navi-Drei', 'Tacho-Cockpit', 'Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : NAVI_TPL)) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
+    S.naviTpl = 11; save(true); return n;
   }
   setTimeout(() => installNaviTpl(false).then((n) => { if (n) toast('Neue Tacho-Designs sind da (Antippen wechselt die Werte): Einstellungen → Tacho-Designs.', 7000); }).catch(() => {}), 2500);
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.dz-navi') && window.NavUI) NavUI.show(); });

@@ -11,7 +11,7 @@
     ['clock', 'Uhrzeit'], ['date', 'Datum'], ['gps', 'GPS-Genauigkeit'], ['sat', 'Satelliten'], ['temp', 'Außentemperatur'], ['gust', 'Böen'], ['grade', 'Steigung'], ['climb', 'Höhenmeter bergauf heute'], ['descent', 'Höhenmeter bergab heute'],
     ['wind', 'Windgeschwindigkeit'], ['winddir', 'Windrichtung'], ['hum', 'Luftfeuchte'], ['feels', 'Gefühlte Temperatur'], ['wx', 'Wetter als Text'], ['rain', 'Niederschlag'], ['ref', 'Straßennummer (z. B. A 42)'], ['roadname', 'Straßenname als Wert'], ['battery', 'Handy-Akku'], ['navdist', 'Navi: Entfernung bis Abbiegen'], ['navturn', 'Navi: Abbiegepfeil'], ['navstreet', 'Navi: nächste Straße'], ['navremain', 'Navi: Restweg'], ['navdur', 'Navi: Restdauer'], ['naveta', 'Navi: Ankunftszeit'], ['lat', 'Breitengrad'], ['lon', 'Längengrad'], 
   ];
-  const TYPES = { text: 'Text', value: 'Wert', bar: 'Balken', arc: 'Bogen', needle: 'Nadel', dial: 'Skala', rect: 'Fläche', image: 'Bild', sign: 'Tempo-Schild', road: 'Straßenname', next: 'Nächstes Limit', navi: 'Navi-Anzeige' };
+  const TYPES = { text: 'Text', value: 'Wert', bar: 'Balken', arc: 'Bogen', needle: 'Nadel', dial: 'Skala', rect: 'Fläche', image: 'Bild', sign: 'Tempo-Schild', road: 'Straßenname', next: 'Nächstes Limit', navi: 'Navi-Anzeige', scroll: 'Scroll-Bereich' };
   const SHOW = [['always', 'immer'], ['over', 'nur zu schnell'], ['near', 'nur knapp drüber'], ['ok', 'nur im Limit'], ['notover', 'nicht zu schnell'], ['hasLimit', 'nur wenn Limit bekannt'], ['noLimit', 'nur ohne Limit']];
   const FONTS = { sans: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', mono: 'ui-monospace,"Roboto Mono",Menlo,monospace', condensed: '"Arial Narrow","Roboto Condensed",sans-serif-condensed,sans-serif', serif: 'Georgia,"Times New Roman",serif', digital: '"Courier New",ui-monospace,monospace' };
 
@@ -25,6 +25,7 @@
     rect: { w: 20, h: 10, color: '#101826', radius: 10, border: 0, borderColor: '#1c2840' },
     image: { w: 30, h: 30, img: '', fit: 'contain' },
     sign: { w: 20, h: 20 },
+    scroll: { w: 30, h: 60 },
     road: { w: 40, h: 8, size: 5, color: '#ffffff', font: 'sans', weight: 700, align: 'l' },
     next: { w: 30, h: 10, size: 4 },
     navi: { w: 44, h: 18, size: 6, lay: 'quer', color: '', style: '', box: true, vor: true }
@@ -95,7 +96,7 @@
     if (d && Array.isArray(d.els)) {
       const drop = d.els.filter((e) => !e || !TYPES[e.t]);
       if (drop.length) warn.push(drop.length + ' Element(e) mit unbekanntem Typ entfernt: ' + [...new Set(drop.map((e) => e && e.t))].join(', '));
-      for (const e of d.els) if (e && TYPES[e.t] && ((+e.x || 0) > 100 || (+e.y || 0) > 100 || (+e.x || 0) + (+e.w || 0) > 110 || (+e.y || 0) + (+e.h || 0) > 110)) { warn.push('Element ' + (e.text || e.src || e.t) + ' liegt außerhalb der Fläche'); if (e.x > 100 || e.y > 100) { e.x = Math.min(e.x, 95); e.y = Math.min(e.y, 95); } }
+      for (const e of d.els) if (e && !e.sc && TYPES[e.t] && ((+e.x || 0) > 100 || (+e.y || 0) > 100 || (+e.x || 0) + (+e.w || 0) > 110 || (+e.y || 0) + (+e.h || 0) > 110)) { warn.push('Element ' + (e.text || e.src || e.t) + ' liegt außerhalb der Fläche'); if (e.x > 100 || e.y > 100) { e.x = Math.min(e.x, 95); e.y = Math.min(e.y, 95); } }
     }
     if (!d || d.format !== 'tacho-design' || !Array.isArray(d.els)) throw new Error('Das ist keine Tacho-Design-Datei');
     d.name = String(d.name || 'Design').slice(0, 40);
@@ -245,7 +246,8 @@
         }
         default: break;
       }
-      canvas.appendChild(n);
+      const sc = e.sc && nodes.find((o) => o.e.t === 'scroll' && o.e.id === e.sc);
+      (sc ? sc.n : canvas).appendChild(n);
       nodes.push({ e, n, inner, last: '', base: e });
     });
     // Antippen wechselt die Funktion: value-Element mit cyc:[{s,l,u,d}], Beschriftung = text-Element mit lab:<id des Werts>

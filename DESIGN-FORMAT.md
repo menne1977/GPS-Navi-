@@ -16,3 +16,6 @@ Beispiele erzeugt `node tools/make-designs.js`. Bilder liegen als Data-URL in de
 
 ### Navi-Aufbau "spur"
 `{"t":"navi","lay":"spur"}`: oben große Fahrspur, darunter kleiner Pfeil mit Entfernung und Straße, unten „danach“. Braucht eine Höhe von etwa 70 % im Querformat.
+
+### Scroll-Bereich
+`{"t":"scroll","id":"s1","x":66,"y":14,"w":32,"h":83}` – Elemente mit `"sc":"s1"` liegen darin; ihr x/y/w/h sind Prozent dieses Bereichs, y darf über 100 gehen. Der Bereich muss in `els` vor seinen Elementen stehen.
