@@ -13,3 +13,6 @@ Beispiele erzeugt `node tools/make-designs.js`. Bilder liegen als Data-URL in de
 
 - Das Element `navi` zeigt bei laufender Route eine kleine Straßen-Vorschau (Kurven voraus). Mit `"vor": false` bleibt sie in diesem Element aus.
 - Neue Werte für `src` und `cyc`: `climb` (Höhenmeter bergauf heute) und `descent` (bergab). Sie zählen, wenn der Höhenverlauf zusammen mit der Tagesstrecke aufgezeichnet wird.
+
+### Navi-Aufbau "spur"
+`{"t":"navi","lay":"spur"}`: oben große Fahrspur, darunter kleiner Pfeil mit Entfernung und Straße, unten „danach“. Braucht eine Höhe von etwa 70 % im Querformat.
