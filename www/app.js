@@ -10,12 +10,12 @@
   const TILES = [
     ['alt', 'Höhe'], ['dir', 'Richtung'], ['acc', 'Beschleunigung'], ['g', 'G-Kraft'], ['max', 'Höchsttempo'], ['avg', 'Ø Tempo Trip'],
     ['time', 'Fahrzeit Trip'], ['day', 'Tageskilometer'], ['trip', 'Trip'], ['total', 'Gesamt'], ['clock', 'Uhrzeit'], ['gps', 'GPS-Genauigkeit'],
-    ['sat', 'Satelliten'], ['wx', 'Wetter'], ['wind', 'Böen'], ['grade', 'Steigung'], ['free', 'Spielraum'], ['tank', 'Nächste Tankstelle'], ['stau', 'Autobahn-Meldungen']
+    ['sat', 'Satelliten'], ['wx', 'Wetter'], ['wind', 'Böen'], ['grade', 'Steigung'], ['climb', 'Höhenmeter'], ['free', 'Spielraum'], ['tank', 'Nächste Tankstelle'], ['stau', 'Autobahn-Meldungen']
   ];
   const TNAME = Object.fromEntries(TILES);
   let grpOpen = null;
   // Kacheln mit mehreren Werten: Antippen schaltet der Reihe nach weiter
-  const DEFGRP = { day: ['day', 'trip', 'total'], max: ['max', 'avg', 'time'], alt: ['alt', 'grade'], wx: ['wx', 'wind'], gps: ['gps', 'sat'], acc: ['acc', 'g'] };
+  const DEFGRP = { day: ['day', 'trip', 'total'], max: ['max', 'avg', 'time'], alt: ['alt', 'grade', 'climb'], wx: ['wx', 'wind'], gps: ['gps', 'sat'], acc: ['acc', 'g'] };
   const grpOf = (id) => (S.tcyc && S.tcyc[id] && S.tcyc[id].length ? S.tcyc[id] : DEFGRP[id] || [id]);
   const shownId = (id) => { const g = grpOf(id); return g[((S.tix && S.tix[id]) || 0) % g.length]; };
   const DEFTILES = ['alt', 'dir', 'acc', 'max', 'day', 'trip', 'total', 'clock', 'tank', 'stau'];
@@ -421,6 +421,7 @@
       case 'wx': return R.wx ? { v: fmt(R.wx.temperature_2m, 0), u: '°C', s: WX[R.wx.weather_code] || '' } : { v: '–', u: '°C', s: S.online && S.wxOn ? 'lädt …' : 'aus', dim: true };
       case 'wind': return R.wx ? { v: fmt(R.wx.wind_gusts_10m * fu()), u: uName(), s: 'Böen' } : { v: '–', u: uName(), dim: true };
       case 'grade': return { v: R.grade != null ? (R.grade > 0 ? '+' : '') + fmt(R.grade, 1) : '–', u: '%', s: R.grade == null ? 'wird gemessen' : R.grade > 1.5 ? 'bergauf' : R.grade < -1.5 ? 'bergab' : 'eben', dim: R.grade == null };
+      case 'climb': { const c = window.Track && Track.climb(); return c ? { v: fmt(c.up), u: 'm', s: 'bergauf heute · bergab ' + fmt(c.down) + ' m' } : { v: '–', u: 'm', s: 'Höhenverlauf ist aus', dim: true }; }
       case 'free': { const lim = limitKmh(); return lim == null ? { v: '–', u: uName(), s: 'kein Limit', dim: true } : { v: ((lim - R.speed) >= 0 ? '+' : '−') + Math.abs(Math.round((lim - R.speed) * fu())), u: uName(), s: 'zum Limit' }; }
       case 'tank': { const t = Places.summary().fuel; return t ? { v: fmt(t.d * (S.unit === 'mph' ? MPH : 1), 1), u: dName(), s: t.name } : { v: '–', u: dName(), s: S.online ? 'tippen: suchen' : 'offline', dim: true }; }
       case 'stau': { const t = Places.summary(); return { v: String(t.jams), u: '', s: t.ahead ? t.ahead + ' voraus' : (t.nearest && t.nearest.d != null ? 'nächste ' + Math.round(t.nearest.d) + ' km' : 'tippen: laden'), dim: !t.jams }; }
@@ -471,6 +472,8 @@
       case 'temp': return R.wx ? { n: R.wx.temperature_2m } : none;
       case 'gust': return R.wx ? { n: R.wx.wind_gusts_10m * f } : none;
       case 'grade': return num(R.grade);
+      case 'climb': { const c = window.Track && Track.climb(); return c ? { n: c.up } : none; }
+      case 'descent': { const c = window.Track && Track.climb(); return c ? { n: c.down } : none; }
       case 'wind': return R.wx && R.wx.wind_speed_10m != null ? { n: R.wx.wind_speed_10m * f } : none;
       case 'winddir': return R.wx && R.wx.wind_direction_10m != null ? { n: null, t: dirName(R.wx.wind_direction_10m) } : none;
       case 'hum': return R.wx && R.wx.relative_humidity_2m != null ? { n: R.wx.relative_humidity_2m } : none;
@@ -489,7 +492,7 @@
   const wxText = (c) => c == null ? '–' : c === 0 ? 'Klar' : c <= 2 ? 'Heiter' : c === 3 ? 'Bewölkt' : c <= 48 ? 'Nebel' : c <= 57 ? 'Niesel' : c <= 67 ? 'Regen' : c <= 77 ? 'Schnee' : c <= 82 ? 'Schauer' : c <= 86 ? 'Schneeschauer' : 'Gewitter';
   try { if (navigator.getBattery) navigator.getBattery().then((b) => { const u = () => { R.batt = Math.round(b.level * 100); }; u(); b.addEventListener('levelchange', u); }); } catch (e) { /* egal */ }
   function designApi() {
-    return { get: getVal, state: R.state, limit: R.limit, limitKmh: limitKmh(), fu: fu(), road: R.road, next: S.preview ? R.next : null, limitObj: R.limit, signHTML, nav: window.NavUI ? NavUI.navState() : null, navIcon: (st, o) => Nav.icon(st, o) };
+    return { get: getVal, state: R.state, limit: R.limit, limitKmh: limitKmh(), fu: fu(), road: R.road, next: S.preview ? R.next : null, limitObj: R.limit, signHTML, nav: window.NavUI ? NavUI.navState() : null, navIcon: (st, o) => Nav.icon(st, o), ahead: !!(window.NavUI && NavUI.ahead()) };
   }
   const wantDesign = () => (isSplit() && S.dSplit) ? S.dSplit : (isLand() ? S.dLand : S.dPort);
   async function applyDesign() {
@@ -509,24 +512,50 @@
   // Mitgelieferte Navi-Designs (www/vorlagen) einmalig in die Design-Liste übernehmen
   const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Navi-Drei', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
   async function installNaviTpl(force) {
-    if (!force && S.naviTpl === 6) return 0; let n = 0;
-    for (const f of NAVI_TPL) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
-    S.naviTpl = 6; save(true); return n;
+    if (!force && S.naviTpl === 7) return 0; let n = 0;
+    for (const f of (!force && S.naviTpl === 6 ? ['Tacho-Navi-Drei'] : NAVI_TPL)) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
+    S.naviTpl = 7; save(true); return n;
   }
   setTimeout(() => installNaviTpl(false).then((n) => { if (n) toast('Neue Tacho-Designs sind da (Antippen wechselt die Werte): Einstellungen → Tacho-Designs.', 7000); }).catch(() => {}), 2500);
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.dz-navi') && window.NavUI) NavUI.show(); });
-  // Streckenbild als PNG speichern (Bilder/Tacho-Strecken), sonst als Download
-  async function saveTrackImage() {
-    if (!window.Track) return;
-    const url = Track.png();
-    if (!url) { toast('Noch keine Strecke aufgezeichnet. Aufzeichnung starten und losfahren.', 5000); return; }
-    const d = new Date(), name = 'Strecke-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
-    if (DFiles && DFiles.saveImage) { const r = await DFiles.saveImage({ name, data: url.split(',')[1] }); toast('Streckenbild gespeichert: ' + (r.path || 'Bilder/Tacho-Strecken'), 7000); return; }
-    const a = document.createElement('a'); a.href = url; a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Streckenbild heruntergeladen', 5000);
+  // ---------- Touren: Liste, Ansicht, Bild, GPX ----------
+  const tourFile = (m) => m.id === 'total' ? 'Gesamtstrecke' : 'Tour-' + m.id.slice(1);
+  async function saveTourImage(cv, m) {
+    const name = tourFile(m), url = cv.toDataURL('image/png');
+    if (DFiles && DFiles.saveImage) { const r = await DFiles.saveImage({ name, data: url.split(',')[1] }); toast('Bild gespeichert: ' + (r.path || 'Bilder/Tacho-Strecken'), 7000); return; }
+    const x = document.createElement('a'); x.href = url; x.download = name + '.png'; document.body.appendChild(x); x.click(); x.remove(); toast('Bild heruntergeladen', 5000);
+  }
+  const tourKm = (m) => fmt(m.dist / 1000, m.dist < 1e6 ? 1 : 0) + ' km';
+  const tourLine = (m) => tourKm(m) + ' · ' + Track.fmtT(m.mov) + (m.amin != null ? ' · ↑ ' + fmt(m.up) + ' m' : '');
+  async function paintTours() {
+    const box = $('#tourlist'); if (!box) return;
+    try {
+      const l = await Track.list();
+      box.innerHTML = l.length ? l.map((m) => `<button class="tourrow${m.id === 'total' ? ' all' : ''}" data-tourid="${m.id}"><b>${m.id === 'total' ? 'Gesamtstrecke' : new Date(m.t0).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</b><small>${tourLine(m)}</small></button>`).join('') : '<div class="info">Noch keine Tour. Schalter einschalten und losfahren.</div>';
+    } catch (e) { box.innerHTML = '<div class="info">Touren können nicht gelesen werden: ' + Design.esc(errMsg(e)) + '</div>'; }
+  }
+  async function openTour(id) {
+    const t = await Track.get(id), cv = t && Track.image(t); if (!cv) { toast('Diese Tour hat noch keine Strecke.', 4000); return; }
+    const o = document.createElement('div'); o.className = 'guide tourview';
+    o.innerHTML = `<div class="gbox"><div class="tvh"><b>${Design.esc(Track.title(t.meta))}</b><button class="btn" data-tv="x" aria-label="Schließen">✕</button></div><div class="tvc"></div><div class="tvb"><button class="act pri" data-tv="img">Als Bild speichern</button><button class="act" data-tv="gpx">Als GPX teilen</button>${id === 'total' ? '' : '<button class="act" data-tv="go">Strecke noch einmal fahren</button>'}<button class="act" data-tv="del">Löschen</button></div></div>`;
+    o.querySelector('.tvc').appendChild(cv); document.body.appendChild(o);
+    o.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tv]'); if (!b) { if (e.target === o) o.remove(); return; } const d = b.dataset.tv, fail = (er) => toast(errMsg(er), 6000);
+      if (d === 'x') o.remove();
+      if (d === 'img') saveTourImage(cv, t.meta).catch(fail);
+      if (d === 'gpx') NavPlus.sendTrack(tourFile(t.meta), Track.title(t.meta), Track.toPoints(t.pts)).catch(fail);
+      if (d === 'go') { o.remove(); closeSheet(); NavPlus.driveTrack(id).catch(fail); }
+      if (d === 'del' && confirm(Track.title(t.meta) + ' löschen?')) Track.del(id).then(() => { o.remove(); toast('Gelöscht', 2500); paintTours(); }).catch(fail);
+    });
+  }
+  const TOURN = { day: 'Tagesstrecke', total: 'Gesamtstrecke', alt: 'Höhenverlauf' };
+  function tourSet(k, on) {
+    Track.set(k, on); const o = Track.opt; if (!$('#sheet').hidden && $('#tourlist')) buildPanel('tours'); render();
+    return TOURN[k] + ' wird ' + (on ? 'aufgezeichnet' : 'nicht mehr aufgezeichnet') + (k === 'alt' && on && o.day && !o.total ? ', zusammen mit der Tagesstrecke' : '') + '.';
   }
   // Werkseinstellungen: lokale Daten, eigene Tachos und Offline-Routen löschen, dann neu starten
   async function factoryReset() {
-    try { if (window.Track) { Track.stop(); } } catch (_) { /* egal */ }
+    try { if (window.Track) await Track.wipe(); } catch (_) { /* egal */ }
     try { localStorage.clear(); } catch (_) { /* egal */ }
     for (const n of ['tacho-designs', 'navi-offline']) { try { await new Promise((res) => { const r = indexedDB.deleteDatabase(n); r.onsuccess = r.onerror = r.onblocked = () => res(); setTimeout(res, 2000); }); } catch (_) { /* egal */ } }
     try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (_) { /* egal */ }
@@ -874,6 +903,8 @@
       case 'settings': if (a.open) openSheet(); else closeSheet(); msg = a.open ? 'Einstellungen.' : 'Geschlossen.'; break;
       case 'places': Places.show(a.tab, placesApi); msg = a.tab === 'fuel' ? 'Tankstellen in der Nähe. Antippen startet die Navigation.' : 'Autobahn-Meldungen.'; break;
       case 'settotal': S.total = a.n; msg = 'Gesamtkilometer ' + a.n + '.'; break;
+      case 'tour': msg = tourSet(a.k, a.on); break;
+      case 'touren': openSheet('tours'); msg = 'Deine Touren.'; break;
       case 'navi': S.navi = a.id; msg = 'Navigation mit ' + NAVI[a.id] + '.'; break;
       case 'phone': phoneAct(a).then((t) => { if (t) say(t); }).catch((e) => say(errMsg(e))); break;
       case 'openapp': case 'closeapp': case 'sys': case 'scroll': case 'click': case 'type': case 'media': case 'sysvol': case 'split': case 'navto': case 'navopt': case 'navstop': case 'navinfo': case 'navrepeat': case 'navshow': case 'navsave': case 'navwalk': case 'navtheme': case 'navzoom': case 'navavoid': case 'naviorient': case 'navoffline': case 'navalt': case 'navshare': case 'navlook': case 'navjam': case 'navgo': case 'navplus':
@@ -898,7 +929,7 @@
   function openSheet(sec) { $('#sheet').hidden = false; buildPanel(sec); }
   function closeSheet() { $('#sheet').hidden = true; }
   $('#gear').onclick = () => openSheet();
-  $('#panel').addEventListener('toggle', (e) => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open) return; const b = d.querySelector('.sbody'); if (b && !b.firstChild && secFns[d.id]) b.innerHTML = secFns[d.id](); }, true);
+  $('#panel').addEventListener('toggle', (e) => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open) return; const b = d.querySelector('.sbody'); if (b && !b.firstChild && secFns[d.id]) { b.innerHTML = secFns[d.id](); paintTours(); } }, true);
   $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
 
   const chk = (k, label, hint) => `<div class="row"><label>${label}${hint ? `<small>${hint}</small>` : ''}</label><input type="checkbox" data-k="${k}" ${S[k] ? 'checked' : ''}></div>`;
@@ -924,6 +955,14 @@
       ${chk('awake', 'Bildschirm anlassen')}`);
     h += det('tilesec', 'Werte (Kacheln)', () => `<div class="info">Häkchen = sichtbar. Pfeile verschieben. Oder per Sprache: „Zeige Höhe“, „Verstecke Trip“.</div>` +
       order.map((v) => `<div class="tl"><label><input type="checkbox" data-tile="${v.id}" ${v.on ? 'checked' : ''}> ${v.name}</label>${v.on && v.id !== 'tank' && v.id !== 'stau' ? `<button class="mv" data-grp="${v.id}" title="Mehrere Werte auf dieser Kachel">⇄ ${grpOf(v.id).length}</button>` : ''}${v.on ? `<button class="mv" data-mv="${v.id}" data-d="-1">↑</button><button class="mv" data-mv="${v.id}" data-d="1">↓</button>` : ''}</div>${grpOpen === v.id ? `<div class="gm"><div class="info">Diese Kachel zeigt der Reihe nach (Antippen wechselt):</div>${TILES.filter((q) => q[0] !== 'tank' && q[0] !== 'stau').map((q) => `<label class="gml"><input type="checkbox" data-gm="${v.id}|${q[0]}" ${grpOf(v.id).includes(q[0]) ? 'checked' : ''}> ${q[1]}</label>`).join('')}<button class="mv" data-grp0="${v.id}">Standard</button></div>` : ''}`).join(''));
+    h += det('tours', 'Touren-Aufzeichnung', () => {
+      const o = window.Track ? Track.opt : {}, sw = (k, l, s) => `<div class="row"><label>${l}<small>${s}</small></label><input type="checkbox" data-tour="${k}" ${o[k] ? 'checked' : ''}></div>`;
+      return `${sw('day', 'Tagesstrecke aufzeichnen', 'jeder Tag wird eine eigene Tour')}
+      ${sw('total', 'Gesamtstrecke aufzeichnen', 'alle Fahrten zusammen, läuft immer weiter')}
+      ${sw('alt', 'Höhenverlauf aufzeichnen', 'Höhenprofil, Höhenmeter bergauf und bergab')}
+      ${window.Track && Track.err ? `<div class="info">⚠ ${Track.err}</div>` : ''}
+      <div id="tourlist" class="tourlist"></div>
+      <div class="info">Tour antippen: Strecke, Werte und Höhenverlauf ansehen, als Bild speichern oder als GPX teilen. Aufgezeichnet wird, solange die App offen ist. Alles bleibt auf dem Gerät. Per Sprache: „Aufzeichnung an“, „Höhenverlauf aus“.</div>`; });
     h += det('lim', 'Tempolimit', () => `
       ${sel('veh', 'Fahrzeug', Object.entries(L.VEHICLES).map(([k, v]) => [k, v.name]))}
       <div class="row"><label>Toleranz (km/h)<small>bis hierhin nur gelbe Warnung</small></label><input type="number" min="0" max="30" data-k="tol" value="${S.tol}" style="width:80px"></div>
@@ -973,23 +1012,18 @@
       ${sel('altRef', 'Höhe anzeigen über', [['nn', 'Normalnull (NN, wie auf Karten)'], ['nap', 'Amsterdamer Null (NAP)'], ['ell', 'Ellipsoid (rohe GPS-Höhe, WGS84)']])}
       <div class="row"><label>NAP-Unterschied (m)<small>NAP = NN minus dieser Wert, normal 0</small></label><input type="number" step="0.01" data-k="napOff" value="${S.napOff}" style="width:80px"></div>
       <div class="info">NN ist die Höhe über dem Meer wie in Deutschland üblich. NAP ist der Bezug aus Amsterdam, fast gleich. Das Ellipsoid ist die Höhe über dem Rechenmodell der Erde, sie liegt bei uns rund 45 m höher. Per Sprache: „Höhe über NAP“, „Höhe über Normalnull“, „Höhe Ellipsoid“.</div>`);
-    h += det('track', 'Streckenaufzeichnung (Bild)', () => `
-      <div class="info">Zeichnet die gefahrene Strecke auf und macht daraus ein Bild mit Kilometer, Zeit, Tempo und Steigung. Gespeichert wird nur auf dem Gerät.</div>
-      <div class="row"><label>Aufzeichnung<small>${window.Track ? (Track.on ? 'läuft' : 'aus') + ', ' + Track.count + ' Punkte' : ''}</small></label><span>${window.Track && Track.on ? '●' : '○'}</span></div>
-      <button class="act pri" data-do="trkon">${window.Track && Track.on ? 'Aufzeichnung stoppen' : 'Aufzeichnung starten'}</button>
-      <button class="act" data-do="trkimg">Streckenbild erstellen und speichern</button>
-      <button class="act" data-do="trkclear">Aufzeichnung löschen</button>`);
     h += det('reset', 'Zähler', () => `
       <div class="row"><label>Gesamtkilometer<small>Zähler setzen, z. B. auf den Tachostand</small></label><input type="number" id="totalIn" value="${Math.round(S.total)}" style="width:110px"></div>
       <button class="act" data-do="rday">Tageskilometer auf null</button><button class="act" data-do="rtrip">Trip auf null</button><button class="act" data-do="rmax">Höchsttempo zurücksetzen</button><button class="act" data-do="rall">Alle Einstellungen zurücksetzen</button>
       <button class="act" data-do="rfactory">Werkseinstellungen (Firmware-Reset: alles löschen)</button>`);
     h += `<div class="info">Quellen: OpenStreetMap-Mitwirkende (ODbL) für Straßen und Limits, Open-Meteo für Wetter.</div>`;
     $('#panel').innerHTML = h;
-    $('#panel').scrollTop = keep;
+    $('#panel').scrollTop = keep; paintTours();
   }
 
   $('#panel').addEventListener('change', (e) => {
     const t = e.target;
+    if (t.dataset.tour) { toast(tourSet(t.dataset.tour, t.checked), 3500); return; }
     if (t.dataset.nl && window.NavUI) { NavUI.setLook({ [t.dataset.nl]: t.value }); return; }
     if (t.dataset.k) {
       const k = t.dataset.k; let v = t.type === 'checkbox' ? t.checked : (t.type === 'range' || t.type === 'number' || ['colsP', 'colsL'].includes(k) ? +t.value : t.value);
@@ -1012,7 +1046,8 @@
     save(true); applyLook(); render(); buildPanel();
   });
   $('#panel').addEventListener('click', (e) => {
-    const t = e.target.closest('[data-do],[data-mv],[data-accent],[data-pkg],[data-grp],[data-grp0]'); if (!t) return;
+    const t = e.target.closest('[data-do],[data-mv],[data-accent],[data-pkg],[data-grp],[data-grp0],[data-tourid]'); if (!t) return;
+    if (t.dataset.tourid) { openTour(t.dataset.tourid).catch((er) => toast(errMsg(er), 6000)); return; }
     if (t.dataset.grp) { grpOpen = grpOpen === t.dataset.grp ? null : t.dataset.grp; return buildPanel('tilesec'); }
     if (t.dataset.grp0) { delete S.tcyc[t.dataset.grp0]; S.tix[t.dataset.grp0] = 0; save(true); renderTiles(); return buildPanel('tilesec'); }
     if (t.dataset.pkg) { S.splitApp = { label: t.dataset.l, pkg: t.dataset.pkg }; save(true); toast('Split-App: ' + t.dataset.l); return buildPanel('apps'); }
@@ -1039,9 +1074,6 @@
     if (d === 'rday') run({ act: 'reset', what: 'day' });
     if (d === 'rtrip') run({ act: 'reset', what: 'trip' });
     if (d === 'rmax') run({ act: 'reset', what: 'max' });
-    if (d === 'trkon') { if (!window.Track) return; if (Track.on) { Track.stop(); toast('Aufzeichnung gestoppt', 3000); } else { Track.start(); toast('Aufzeichnung läuft', 3000); } buildPanel('track'); }
-    if (d === 'trkimg') saveTrackImage().catch((er) => toast('Bild: ' + errMsg(er), 6000));
-    if (d === 'trkclear' && confirm('Aufgezeichnete Strecke löschen?')) { Track.clear(); toast('Strecke gelöscht', 3000); buildPanel('track'); }
     if (d === 'rfactory' && confirm('Werkseinstellungen: ALLES löschen (Einstellungen, Zähler, Strecke, eigene Tachos, Navi-Orte, Offline-Routen)? Die App startet danach wie neu.') && confirm('Wirklich alles zurücksetzen?')) factoryReset();
     if (d === 'rall' && confirm('Alle Einstellungen und Zähler löschen?')) { try { localStorage.removeItem('tacho2'); } catch (_) { /* egal */ } location.reload(); }
   });

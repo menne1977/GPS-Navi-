@@ -76,20 +76,21 @@
     bg: [['dunkel', 'Dunkelblau'], ['schwarz', 'Schwarz'], ['hell', 'Hell']],
     ann: [['250', '250 m'], ['500', '500 m'], ['750', '750 m'], ['1000', '1 km'], ['auto', 'Nach Tempo']],
     dock: [['oben', 'Leiste oben im Tacho'], ['unten', 'Leiste unten im Tacho'], ['fenster', 'Schwebendes Fenster'], ['design', 'Nur im eigenen Tacho-Design'], ['aus', 'Aus']],
-    then: [['an', 'Danach zeigen'], ['aus', 'Danach ausblenden']]
+    then: [['an', 'Danach zeigen'], ['aus', 'Danach ausblenden']],
+    vor: [['an', 'Im Navi-Fenster im Tacho'], ['beide', 'Auch über der Karte'], ['aus', 'Aus']]
   };
-  const LOOKL = { style: 'Pfeil-Stil', col: 'Pfeil-Farbe', size: 'Schrift und Pfeil', bg: 'Hintergrund', ann: 'Erste Ansage vor dem Abbiegen', dock: 'Navi im Tacho', then: 'Nächste Abbiegung', view: 'Kartenansicht', anim: 'Pfeil-Animation', lay: 'Anordnung im Navi-Fenster', me: 'Symbol auf der Karte', mesz: 'Größe des Kartensymbols' };
+  const LOOKL = { style: 'Pfeil-Stil', col: 'Pfeil-Farbe', size: 'Schrift und Pfeil', bg: 'Hintergrund', ann: 'Erste Ansage vor dem Abbiegen', dock: 'Navi im Tacho', then: 'Nächste Abbiegung', view: 'Kartenansicht', anim: 'Pfeil-Animation', lay: 'Anordnung im Navi-Fenster', me: 'Symbol auf der Karte', mesz: 'Größe des Kartensymbols', vor: 'Straßen-Vorschau (Kurven voraus)' };
   const COL = { blau: '#7cc0ff', weiss: '#ffffff', gelb: '#ffd400', gruen: '#3ef08a', orange: '#ff9f1a' };
   const SIZE = { normal: 1, gross: 1.3, riesig: 1.65 };
   const BG = { dunkel: ['#0b1626f0', '#ffffff', '#0b1626'], schwarz: ['#000000', '#ffffff', '#000000'], hell: ['#f2f5f8f5', '#0b1626', '#f2f5f8'] };
-  const look = () => Object.assign({ style: 'klassisch', col: 'blau', size: 'normal', bg: 'dunkel', ann: '500', dock: 'oben', then: 'an', view: 'voll', anim: 'aus', lay: 'links', me: 'pfeil', mesz: 'normal' }, A.S.navLook || {});
+  const look = () => Object.assign({ style: 'klassisch', col: 'blau', size: 'normal', bg: 'dunkel', ann: '500', dock: 'oben', then: 'an', view: 'voll', anim: 'aus', lay: 'links', me: 'pfeil', mesz: 'normal', vor: 'an' }, A.S.navLook || {});
   function setLook(patch) { A.S.navLook = Object.assign(look(), patch); persist(); applyLook(); renderOpts(); if (N.st) paint(N.st); return 'Eingestellt.'; }
   const arrowCol = (l) => { const c = COL[l.col] || COL.blau; return l.bg === 'hell' && (l.col === 'weiss' || l.col === 'gelb') ? '#1a5fd6' : c; };
   const iconOf = (st, small) => { const l = look(); return Nav.icon(st, { style: l.style, col: arrowCol(l), bg: BG[l.bg][2], anim: l.anim }); };
   function applyLook() {
     const l = look(), r = document.documentElement.style;
     r.setProperty('--nv-scale', SIZE[l.size] || 1); r.setProperty('--nv-bg', BG[l.bg][0]); r.setProperty('--nv-txt', BG[l.bg][1]); r.setProperty('--nv-col', arrowCol(l));
-    document.body.classList.toggle('nv-nothen', l.then === 'aus'); document.body.classList.toggle('nv-voll', l.view !== 'geteilt');
+    document.body.classList.toggle('nv-nothen', l.then === 'aus'); document.body.classList.toggle('nv-voll', l.view !== 'geteilt'); document.body.classList.toggle('nv-vor', l.vor !== 'aus'); document.body.classList.toggle('nv-vor2', l.vor === 'beide');
     try { window.dispatchEvent(new Event('resize')); } catch (_) { /* egal */ }
     ['links', 'rechts', 'oben'].forEach((q) => document.body.classList.toggle('nv-lay-' + q, (l.lay || 'links') === q));
     document.body.classList.toggle('nv-big', l.size !== 'normal');
@@ -211,13 +212,13 @@
   // ---------- Aufbau ----------
   function build() {
     const mini = document.createElement('div'); mini.id = 'navmini'; mini.hidden = true;
-    mini.innerHTML = '<div id="nmBan" class="nvBan"></div><div class="nmR"><b id="nmRem">–</b><small id="nmEta"></small><small id="nmDir"></small></div><button id="nmEnd" aria-label="Navigation beenden">✕<small>Ende</small></button>';
+    mini.innerHTML = '<div id="nmBan" class="nvBan"></div><canvas class="nvvor" id="nmVor"></canvas><div class="nmR"><b id="nmRem">–</b><small id="nmEta"></small><small id="nmDir"></small></div><button id="nmEnd" aria-label="Navigation beenden">✕<small>Ende</small></button>';
     mini.onclick = () => show();
     mini.querySelector('#nmEnd').onclick = (e) => { e.stopPropagation(); stop(true); };
     document.body.appendChild(mini);
     const scr = document.createElement('div'); scr.id = 'navscreen'; scr.hidden = true;
     scr.innerHTML = `
-      <div id="nsTop"><div id="nsBan" class="nvBan"></div><button id="nsClose" aria-label="Zurück zum Tacho">✕</button></div>
+      <div id="nsTop"><div id="nsBan" class="nvBan"></div><canvas class="nvvor" id="nsVor"></canvas><button id="nsClose" aria-label="Zurück zum Tacho">✕</button></div>
       <div id="nsSearch"><div class="nsSL"><div id="nsHead"><button id="nsBack" aria-label="Zurück zum Tacho">←</button><b>Wohin?</b><small id="nsGps"></small></div><div class="nsQRow"><input id="nsQ" type="search" placeholder="Adresse, Ort oder Name" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button id="nsGo" class="act pri" aria-label="Ziel suchen">🔍</button></div><div id="nsRes"></div><div id="nsPlaces"></div><div id="nsOff"></div></div><div class="nsSR"><div class="nsSec">Einstellungen</div><div id="nsOpt" class="nsOptBox"></div></div></div>
       <div id="nsPrev" hidden><div class="npHead"><button id="npBack" aria-label="Zurück">←</button><span><b id="npTitle"></b><small id="npSub"></small></span></div><div class="npMapW"><canvas id="npMap"></canvas></div><div class="npSide"><div id="npList"></div><div class="npBtns"><button id="npCancel" class="act">Abbrechen</button><button id="npGo" class="act pri">Los</button></div></div></div>
       <div id="nsMapW"><canvas id="nsMap"></canvas><div id="nsZoom"><button data-z="in" aria-label="Näher">＋</button><button data-z="out" aria-label="Weiter weg">－</button><button data-z="more" id="nsMore" aria-label="Mehr Knöpfe">☰</button><button data-z="rot" id="nsRot" aria-label="Karte drehen: Fahrtrichtung oben, rechts, unten, links">⬆</button><button data-z="set" aria-label="Einstellungen">⚙</button><div id="nsMoreB"><button data-z="auto" id="nsZa">A</button><button data-z="ori" id="nsOri" aria-label="Kartenausrichtung">🧭</button><button data-z="ctr" id="nsCtr" aria-label="Karte zentrieren">🎯</button><button data-z="off" aria-label="Route offline speichern">💾</button><button data-z="end" id="nsEnd" aria-label="Route beenden">⛔</button><button data-z="col" aria-label="Kartenfarbe">🎨</button><button data-z="car" aria-label="Zurück zum Auto">🚗</button><button data-z="alt" aria-label="Andere Route">🔀</button><button data-z="share" aria-label="Ankunft teilen">📤</button><button data-z="walk" aria-label="Zu Fuß weiter">🚶</button><button data-z="park" aria-label="Hier geparkt">🅿</button></div></div><div id="nsSet" hidden><div class="nsSetH"><b>Einstellungen</b><button id="nsSetX" aria-label="Schließen">✕</button></div><div class="nsOptBox"></div></div></div>
@@ -594,7 +595,7 @@
 
   function tick() {
     if (!N.guide || A.R.lat == null) return;
-    const l0 = look(), s = N.guide.update(A.R.lat, A.R.lon, A.R.acc, { first: l0.ann, speed: A.R.speed || 0 }); N.st = s; if (!s) return;
+    const l0 = look(), s = N.guide.update(A.R.lat, A.R.lon, A.R.acc, { first: l0.ann, speed: (A.R.speed || 0) / 3.6 }); N.st = s; N.stT = performance.now(); if (!s) return;
     if (s.say.length) speak(s.say.join('. '));
     if (s.arrived) { const walked = N.ropts && N.ropts.veh === 'fuss', hasCar = !!P().park; speak('Sie haben Ihr Ziel erreicht.' + (walked && hasCar ? ' Für den Rückweg sagen Sie: Zurück zum Auto.' : '')); A.toast(walked && hasCar ? 'Ziel erreicht. Zurück zum Auto: 🚗 tippen.' : 'Ziel erreicht.', 6000); stop(false); return; }
     if (s.off) reroute();
@@ -604,6 +605,15 @@
       draw();
     }
   }
+  // ---------- Straßen-Vorschau: alle sichtbaren Vorschau-Fenster zeichnen ----------
+  function aheadTick() {
+    if (!N.route || !N.st || !root.Ahead || look().vor === 'aus' || document.visibilityState === 'hidden') return;
+    const cs = document.querySelectorAll('.nvvor'); if (!cs.length) return;
+    const sp = (A.R.speed || 0) / 3.6, dt = Math.min(1.5, (performance.now() - N.stT) / 1000), t = Math.min(N.route.len, N.st.along + (sp > 1 && !N.st.off ? sp * dt : 0));
+    if (N.ahRt !== N.route || N.ahS == null || Math.abs(t - N.ahS) > 80) { N.ahS = t; N.ahRt = N.route; } else N.ahS += (t - N.ahS) * 0.35;
+    cs.forEach((c) => { if (c.offsetParent !== null || c.getClientRects().length) Ahead.draw(c, N.route, N.ahS, sp); });
+  }
+  setInterval(() => { try { aheadTick(); } catch (e) { /* Vorschau darf nie die Führung stören */ } }, 80);
   let lastKey = '';
   function paint(s) {
     const lv = A.live ? A.live() : null;
@@ -806,5 +816,5 @@
   }
 
   function init(api) { A = api; build(); applyLook(); layout(); if (root.NavPlus) NavPlus.init({ A, N, X, opts, here, fromHere, start, commit, layout, speak: (t) => speak(t), draw: () => draw() }); }
-  root.NavUI = { prevGo, prevCancel, jamYes, jamNo, setX, setSpeech, setLook, look, navState, dock, backToCar, altRoute, shareEta, setOrient, setDir, recenter, saveOffline, startOffline, setAvoid: (id, on) => { const o = opts(); const l = on ? (o.avoid.includes(id) ? o.avoid : o.avoid.concat(id)) : o.avoid.filter((x) => x !== id); setOpt({ avoid: l }); return l; }, zoomIn: () => zoom(0.55), zoomOut: () => zoom(1.8), zoomAuto: () => { N.zoomAuto = true; draw(); }, setOpt, opts, setTheme, init, show, hide, go, start, stop, onFix, repeat, info, vals, search, saveHere, walkOn, resolve, places: P, active: () => !!N.route, isOpen: () => N.open };
+  root.NavUI = { ahead: () => !!root.Ahead && look().vor !== 'aus', prevGo, prevCancel, jamYes, jamNo, setX, setSpeech, setLook, look, navState, dock, backToCar, altRoute, shareEta, setOrient, setDir, recenter, saveOffline, startOffline, setAvoid: (id, on) => { const o = opts(); const l = on ? (o.avoid.includes(id) ? o.avoid : o.avoid.concat(id)) : o.avoid.filter((x) => x !== id); setOpt({ avoid: l }); return l; }, zoomIn: () => zoom(0.55), zoomOut: () => zoom(1.8), zoomAuto: () => { N.zoomAuto = true; draw(); }, setOpt, opts, setTheme, init, show, hide, go, start, stop, onFix, repeat, info, vals, search, saveHere, walkOn, resolve, places: P, active: () => !!N.route, isOpen: () => N.open };
 })(window);

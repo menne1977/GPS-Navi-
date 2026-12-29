@@ -470,3 +470,36 @@ body.nv-lay-oben .nvT{width:100%;min-width:0}
 .dz-navi-hoch.dz-navi-halb small{font-size:min(.38em,7.5cqw);-webkit-line-clamp:1}
 .dz-navi-hoch.dz-navi-halb .nvthen{flex-direction:column;gap:0;font-size:min(.5em,13cqw);margin-top:.3em;padding-top:.4em;line-height:1.05}
 .dz-navi-hoch.dz-navi-halb .nvthen u{order:-1;height:22cqh;width:auto;aspect-ratio:1;margin-bottom:.1em}
+
+/* Straßen-Vorschau (Kurven voraus) */
+.nvvor{display:block;border-radius:10px;background:#0d1c33;box-shadow:0 0 0 1px #ffffff26;flex:none}
+#navmini .nvvor,#nsTop .nvvor{display:none}
+body.nv-vor #navmini .nvvor{display:block;width:clamp(110px,24vw,190px);height:84px;align-self:center}
+body.nv-vor2 #nsTop .nvvor{display:block;width:clamp(104px,26%,190px);height:96px;align-self:center}
+body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order:9;width:100%;height:92px}
+.nvtop{display:flex;align-items:center;justify-content:center;gap:3cqw;width:100%;min-height:0}
+.dz-navi-vor .nvtop i{height:100%;width:auto;aspect-ratio:1;flex:none;max-height:none;max-width:36cqw}
+.dz-navi-vor .nvtop .nvvor{height:100%;width:auto;flex:1 1 0;min-width:0;max-width:62cqw}
+.dz-navi-hoch.dz-navi-vor .nvtop{flex:1 1 0;max-height:58%}
+.dz-navi-gleich.dz-navi-vor .nvtop{flex:0 0 auto;height:30cqh}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvtop{flex:none;height:30cqh}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvtop i{height:22cqh}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen u{height:17cqh}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen{margin-top:.15em;padding-top:.25em}
+.dz-navi-quer.dz-navi-vor .nvvor{height:100%;width:30cqw;margin-left:auto}
+.dz-navi-quer.dz-navi-vor span{flex:1 1 0} .dz-navi-quer.dz-navi-vor b{font-size:min(1em,11cqw)} .dz-navi-quer.dz-navi-vor small{font-size:min(.5em,5cqw)} .dz-navi-quer.dz-navi-vor .nvthen{font-size:min(.42em,3.8cqw)}
+@container (max-width:150px){.dz-navi-vor .nvvor{display:none}}
+@container (max-height:54px){.dz-navi-vor .nvvor{display:none}}
+
+/* Touren */
+.tourlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.tourrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--line,#1c2840);background:#ffffff0d;color:inherit;font:inherit}
+.tourrow b{font-size:17px} .tourrow small{font-size:15px;opacity:.8} .tourrow.all{border-color:var(--acc,#3ddc97)}
+.tourview .gbox{max-width:760px} .tvh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;position:sticky;top:-16px;background:inherit;padding:8px 0;z-index:1}
+.tvc canvas{width:100%;height:auto;display:block;border-radius:14px} .tvb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .tvb .act{margin:0}
+
+/* Navi quer: Schrift richtet sich auch nach der Höhe, damit nichts abgeschnitten wird */
+.dz-navi-quer b{font-size:min(1em,17cqw,31cqh)} .dz-navi-quer small{font-size:min(.5em,6.5cqw,13cqh);line-height:1.02}
+.dz-navi-quer .nvthen{font-size:min(.42em,5cqw,13cqh);margin-top:.15em;padding-top:.15em} .dz-navi-quer .nvthen u{height:2em;width:2em}
+.dz-navi-quer i{max-width:26cqw}
+.dz-navi-quer.dz-navi-vor b{font-size:min(1em,11cqw,31cqh)} .dz-navi-quer.dz-navi-vor small{font-size:min(.5em,5cqw,13cqh)} .dz-navi-quer.dz-navi-vor .nvthen{font-size:min(.42em,3.6cqw,13cqh);gap:.3em}

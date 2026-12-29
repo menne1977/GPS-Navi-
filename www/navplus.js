@@ -166,10 +166,13 @@
     const f = await Creator.pickFile('.gpx,application/gpx+xml,application/xml,text/xml'); if (!f) return;
     try { const g = gpxParse(await f.text()); await startRoute(routeFromPoints(g.pts, g.name), g.name || f.name); } catch (e) { toast('GPX: ' + ((e && e.message) || e), 6000); }
   }
-  async function driveTrack() {
-    if (!window.Track || Track.count < 2) { toast('Keine aufgezeichnete Strecke. Unter Einstellungen → Streckenaufzeichnung starten.', 6000); return; }
-    try { await startRoute(routeFromPoints(Track.points(), 'Meine Strecke'), 'Meine Strecke'); } catch (e) { toast((e && e.message) || String(e), 5000); }
+  async function driveTrack(id) {
+    const t = window.Track && await Track.get(id || Track.dayId(Date.now()));
+    if (!t || t.pts.length < 2) { toast('Heute keine aufgezeichnete Strecke. Einschalten unter Einstellungen → Touren-Aufzeichnung.', 6000); return; }
+    const pts = Track.toPoints(t.pts);
+    try { await startRoute(routeFromPoints(pts, 'Meine Strecke'), 'Meine Strecke'); } catch (e) { toast((e && e.message) || String(e), 5000); }
   }
+  const sendTrack = (file, name, pts) => sendFile(file, gpxWrite(name, pts));
   async function sendFile(name, text) {
     const file = name + '.gpx';
     try { const f = new File([text], file, { type: 'application/gpx+xml' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return 'Geteilt.'; } } catch (e) { if (e && e.name === 'AbortError') return 'Abgebrochen.'; }
@@ -183,9 +186,10 @@
     const link = N.dest ? ' Ziel: https://maps.google.com/?q=' + N.dest.lat.toFixed(5) + ',' + N.dest.lon.toFixed(5) : '';
     sendFile('Route-' + nm.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '-' + stamp(), gpxWrite('Route nach ' + nm, N.route.shape, true)); void link;
   }
-  function shareTrack() {
-    if (!window.Track || Track.count < 2) { toast('Keine aufgezeichnete Strecke.', 4000); return; }
-    sendFile('Strecke-' + stamp(), gpxWrite('Meine Strecke', Track.points()));
+  async function shareTrack() {
+    const t = window.Track && await Track.get(Track.dayId(Date.now()));
+    if (!t || t.pts.length < 2) { toast('Heute keine aufgezeichnete Strecke.', 4000); return; }
+    return sendTrack('Tour-' + t.meta.id.slice(1), Track.title(t.meta), Track.toPoints(t.pts));
   }
 
   // ----- Tankstelle, Rastplatz, Parkplatz entlang der Route -----
@@ -406,7 +410,7 @@
       + row('np-via', '➕', 'Zwischenstopp hinzufügen', N.via && N.via.length ? N.via.length + ' eingeplant' : 'Ort suchen, Route wird angepasst')
       + row('np-prof', '⛰', 'Höhenprofil', 'Steigung und Gefälle der Route') + row('np-wx', '🌦', 'Wetter auf der Route', 'Regen, Glätte, Sturm')
       + '<div class="mnSec">Strecken</div>'
-      + row('np-gin', '📥', 'GPX-Strecke laden', 'aus Komoot und anderen Apps') + row('np-gout', '📤', 'Route als GPX teilen', 'Datei an andere Apps') + row('np-tgo', '🔁', 'Gefahrene Strecke erneut fahren', 'aus der Aufzeichnung') + row('np-tout', '📤', 'Gefahrene Strecke als GPX', 'Aufzeichnung exportieren');
+      + row('np-gin', '📥', 'GPX-Strecke laden', 'aus Komoot und anderen Apps') + row('np-gout', '📤', 'Route als GPX teilen', 'Datei an andere Apps') + row('np-tgo', '🔁', 'Heutige Tour erneut fahren', 'aus der Touren-Aufzeichnung') + row('np-tout', '📤', 'Heutige Tour als GPX', 'Datei an andere Apps');
   }
   function run(m) {
     switch (m) {
@@ -436,5 +440,5 @@
       pl.parentNode.insertBefore(d, pl); d.addEventListener('click', (e) => { const b = e.target.closest('[data-npb]'); if (!b) return; if (b.dataset.npb === 'gin') importGpx(); else driveTrack(); });
     }
   }
-  root.NavPlus = Object.assign({ init, menuHTML, onMenu, voice, onPos, onTick, afterRoute, addStop, replanVia, importGpx, startRoute }, pure);
+  root.NavPlus = Object.assign({ init, menuHTML, onMenu, voice, onPos, onTick, afterRoute, addStop, replanVia, importGpx, startRoute, driveTrack, sendTrack }, pure);
 })(typeof window !== 'undefined' ? window : globalThis);

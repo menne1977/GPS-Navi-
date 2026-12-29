@@ -8,7 +8,7 @@
     ['speed', 'Tempo (aktuelle Einheit)'], ['kmh', 'Tempo in km/h (fest)'], ['limit', 'Tempolimit'], ['free', 'Spielraum zum Limit'],
     ['alt', 'Höhe'], ['altnn', 'Höhe über Normalnull'], ['altnap', 'Höhe über Amsterdamer Null'], ['altell', 'Höhe über Ellipsoid'], ['dir', 'Richtung in Grad'], ['dirname', 'Richtung als Buchstabe'], ['acc', 'Beschleunigung'], ['g', 'G-Kraft'],
     ['max', 'Höchsttempo heute'], ['avg', 'Durchschnitt Trip'], ['time', 'Fahrzeit Trip'], ['day', 'Tageskilometer'], ['trip', 'Trip-Kilometer'], ['total', 'Gesamtkilometer'],
-    ['clock', 'Uhrzeit'], ['date', 'Datum'], ['gps', 'GPS-Genauigkeit'], ['sat', 'Satelliten'], ['temp', 'Außentemperatur'], ['gust', 'Böen'], ['grade', 'Steigung'],
+    ['clock', 'Uhrzeit'], ['date', 'Datum'], ['gps', 'GPS-Genauigkeit'], ['sat', 'Satelliten'], ['temp', 'Außentemperatur'], ['gust', 'Böen'], ['grade', 'Steigung'], ['climb', 'Höhenmeter bergauf heute'], ['descent', 'Höhenmeter bergab heute'],
     ['wind', 'Windgeschwindigkeit'], ['winddir', 'Windrichtung'], ['hum', 'Luftfeuchte'], ['feels', 'Gefühlte Temperatur'], ['wx', 'Wetter als Text'], ['rain', 'Niederschlag'], ['ref', 'Straßennummer (z. B. A 42)'], ['roadname', 'Straßenname als Wert'], ['battery', 'Handy-Akku'], ['navdist', 'Navi: Entfernung bis Abbiegen'], ['navturn', 'Navi: Abbiegepfeil'], ['navstreet', 'Navi: nächste Straße'], ['navremain', 'Navi: Restweg'], ['navdur', 'Navi: Restdauer'], ['naveta', 'Navi: Ankunftszeit'], ['lat', 'Breitengrad'], ['lon', 'Längengrad'], 
   ];
   const TYPES = { text: 'Text', value: 'Wert', bar: 'Balken', arc: 'Bogen', needle: 'Nadel', dial: 'Skala', rect: 'Fläche', image: 'Bild', sign: 'Tempo-Schild', road: 'Straßenname', next: 'Nächstes Limit', navi: 'Navi-Anzeige' };
@@ -27,7 +27,7 @@
     sign: { w: 20, h: 20 },
     road: { w: 40, h: 8, size: 5, color: '#ffffff', font: 'sans', weight: 700, align: 'l' },
     next: { w: 30, h: 10, size: 4 },
-    navi: { w: 44, h: 18, size: 6, lay: 'quer', color: '', style: '', box: true }
+    navi: { w: 44, h: 18, size: 6, lay: 'quer', color: '', style: '', box: true, vor: true }
   };
 
   const DEMO = { navdist: '250 m', navturn: '⬅', navstreet: 'Hauptstraße', navremain: '12 km', navdur: '18 min', naveta: '14:32', speed: 87, kmh: 87, limit: 70, free: -17, alt: 78, dir: 45, dirname: 'NO', acc: 1.2, g: 0.2, max: 142, avg: 63, time: '1:42', day: 38.4, trip: 124.7, total: 48210, clock: '18:32', date: 'Sa., 21. Nov.', gps: 5, sat: '17/24', temp: 8, gust: 32, grade: 2.4, l100: 6.8 };
@@ -249,7 +249,7 @@
       nodes.push({ e, n, inner, last: '', base: e });
     });
     // Antippen wechselt die Funktion: value-Element mit cyc:[{s,l,u,d}], Beschriftung = text-Element mit lab:<id des Werts>
-    const CUNIT = { alt: ' m', altnn: ' m', altnap: ' m', altell: ' m', day: ' km', trip: ' km', total: ' km', grade: ' %', temp: '°', feels: '°', hum: ' %', rain: ' mm', gps: ' m', g: ' g', acc: ' m/s²' };
+    const CUNIT = { alt: ' m', altnn: ' m', altnap: ' m', altell: ' m', day: ' km', trip: ' km', total: ' km', grade: ' %', climb: ' m', descent: ' m', temp: '°', feels: '°', hum: ' %', rain: ' mm', gps: ' m', g: ' g', acc: ' m/s²' };
     const CDEC = { day: 1, trip: 1, total: 0, acc: 1, g: 2 };
     const lname = (k) => (SRC.find((x) => x[0] === k) || [0, k])[1];
     nodes.forEach((o) => {
@@ -296,13 +296,15 @@
             const lk = nv.look || {}, colr = e.color || ({ blau: '#7cc0ff', weiss: '#ffffff', gelb: '#ffd400', gruen: '#3ef08a', orange: '#ff9f1a' })[lk.col] || '#7cc0ff', sty = e.style || lk.style || 'klassisch';
             const dist = nv.dNext >= 1000 ? (nv.dNext / 1000).toFixed(nv.dNext >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.round(nv.dNext / 10) * 10 + ' m';
             const th = (nv.then && lk.then !== 'aus' && e.then !== false) ? nv.then : null, fmD = (d) => (d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
-            const key = [nv.kind, nv.exit, nv.exitAng, dist, nv.street, colr, sty, e.lay, e.box, lk.anim, th ? th.kind + th.exit + fmD(th.d) : ''].join('|');
+            const vor = !!api.ahead && e.vor !== false && e.lay !== 'pfeil';
+            const key = [nv.kind, nv.exit, nv.exitAng, dist, nv.street, colr, sty, e.lay, e.box, vor, lk.anim, th ? th.kind + th.exit + fmD(th.d) : ''].join('|');
             if (o.last !== key) {
               o.last = key; const ic = api.navIcon ? api.navIcon(nv, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
-              n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '') + (e.halb ? ' dz-navi-halb' : '');
+              n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '') + (e.halb ? ' dz-navi-halb' : '') + (vor ? ' dz-navi-vor' : '');
               const tic = th && api.navIcon ? api.navIcon(th, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
               const thenH = th ? `<em class="nvthen">danach <u>${tic}</u> in ${fmD(th.d)}</em>` : '';
-              n.querySelector('.dz-navi').innerHTML = e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `<i>${ic}</i><span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>`;
+              const vc = vor ? '<canvas class="nvvor"></canvas>' : '', hoch = e.lay === 'hoch' || e.lay === 'gleich';
+              n.querySelector('.dz-navi').innerHTML = e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `${vor && hoch ? `<div class="nvtop"><i>${ic}</i>${vc}</div>` : `<i>${ic}</i>`}<span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>${hoch ? '' : vc}`;
             }
             break;
           }

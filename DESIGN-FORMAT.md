@@ -7,3 +7,9 @@ Elemente haben `t` (Typ), `x y w h` in Prozent der Fläche, `rot`, `op`, `show` 
 Typen: text, value, bar, arc, needle, dial, rect, image, sign, road, next.
 Werte (`src`): speed, kmh, alt, dirname, total, trip, day, max, clock, u. a. (siehe `Design.SRC`).
 Beispiele erzeugt `node tools/make-designs.js`. Bilder liegen als Data-URL in der Datei.
+
+
+## Neu: Straßen-Vorschau und Höhenmeter
+
+- Das Element `navi` zeigt bei laufender Route eine kleine Straßen-Vorschau (Kurven voraus). Mit `"vor": false` bleibt sie in diesem Element aus.
+- Neue Werte für `src` und `cyc`: `climb` (Höhenmeter bergauf heute) und `descent` (bergab). Sie zählen, wenn der Höhenverlauf zusammen mit der Tagesstrecke aufgezeichnet wird.
