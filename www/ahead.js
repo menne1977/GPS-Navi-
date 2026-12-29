@@ -51,8 +51,9 @@
     const P = (x, y) => { const lx = x * cn - y * sn, ly = x * sn + y * cn, q = C / Math.max(C * 0.3, ly + C); return [W / 2 + lx * q * px, bot - (bot - top) * (1 - q) / (1 - qL), ly + C > C * 0.3]; };
     let G = g.createLinearGradient(0, 0, 0, H); G.addColorStop(0, '#0c1f1c'); G.addColorStop(1, '#1f4431'); g.fillStyle = G; g.fillRect(0, 0, W, H);
     const N = p.length, q = p.map((t, i) => { const u = p[Math.max(0, i - 1)], v = p[Math.min(N - 1, i + 1)], dx = v.x - u.x, dy = v.y - u.y, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l; const m = (o) => P(t.x + nx * o, t.y + ny * o); return { s: t.s, l: m(-hw), r: m(hw), a: m(-hw * 1.25), b: m(hw * 1.25), c1: m(-hw * 0.09), c2: m(hw * 0.09) }; });
-    const quad = (A, B, k1, k2, col) => { if (!A[k1][2] || !B[k1][2]) return; g.fillStyle = col; g.beginPath(); g.moveTo(A[k1][0], A[k1][1]); g.lineTo(A[k2][0], A[k2][1]); g.lineTo(B[k2][0], B[k2][1]); g.lineTo(B[k1][0], B[k1][1]); g.closePath(); g.fill(); };
-    for (let i = N - 2; i >= 0; i--) { const s = q[i].s, c = cs.find((z) => s >= z.s - ds && s <= z.e + ds); quad(q[i], q[i + 1], 'a', 'b', c ? COL[level(c)] : '#dfe7f2'); quad(q[i], q[Math.min(N - 1, i + 1)], 'l', 'r', '#39465c'); }
+    const quad = (A, B, k1, k2, col) => { if (!A[k1][2] || !B[k1][2]) return; g.fillStyle = col; g.beginPath(); g.moveTo(A[k1][0], A[k1][1]); g.lineTo(A[k2][0], A[k2][1]); g.lineTo(B[k2][0], B[k2][1]); g.lineTo(B[k1][0], B[k1][1]); g.closePath(); g.fill(); if (k1 !== 'c1') { g.strokeStyle = col; g.lineWidth = 1.3; g.stroke(); } };
+    for (let i = N - 2; i >= 0; i--) { const s = q[i].s, c = cs.find((z) => s >= z.s - ds && s <= z.e + ds); quad(q[i], q[i + 1], 'a', 'b', c ? COL[level(c)] : '#dfe7f2'); }
+    for (let i = N - 2; i >= 0; i--) quad(q[i], q[i + 1], 'l', 'r', '#39465c');
     for (let i = N - 2; i >= 0; i--) if ((q[i].s % 36) < 18) quad(q[i], q[i + 1], 'c1', 'c2', '#ffffff');
     // eigenes Symbol
     const z = H * 0.075; g.save(); g.translate(W / 2, bot - z * 0.9); g.beginPath(); g.moveTo(0, -z * 1.2); g.lineTo(z, z); g.lineTo(0, z * 0.5); g.lineTo(-z, z); g.closePath(); g.fillStyle = '#7cc0ff'; g.strokeStyle = '#04101f'; g.lineWidth = Math.max(1.5, H * 0.014); g.stroke(); g.fill(); g.restore();

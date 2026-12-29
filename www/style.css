@@ -503,3 +503,14 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 .dz-navi-quer .nvthen{font-size:min(.42em,5cqw,13cqh);margin-top:.15em;padding-top:.15em} .dz-navi-quer .nvthen u{height:2em;width:2em}
 .dz-navi-quer i{max-width:26cqw}
 .dz-navi-quer.dz-navi-vor b{font-size:min(1em,11cqw,31cqh)} .dz-navi-quer.dz-navi-vor small{font-size:min(.5em,5cqw,13cqh)} .dz-navi-quer.dz-navi-vor .nvthen{font-size:min(.42em,3.6cqw,13cqh);gap:.3em}
+
+/* Navi mit Vorschau, geteilt: Vorschau-Fenster ganz oben und etwas kleiner, dafür größere Anzeige */
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor{justify-content:flex-start}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvtop{height:23cqh;align-items:flex-end;justify-content:space-between;gap:2cqw}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvtop i{height:18cqh;max-width:44cqw}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvtop .nvvor{height:21cqh;align-self:flex-start;max-width:50cqw}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor span{flex:1 1 0;min-height:0;justify-content:space-evenly}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor b{font-size:min(1.1em,25cqw,18cqh);line-height:1}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor small{font-size:min(.5em,9.5cqw,8cqh)}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen{font-size:min(.72em,16cqw,11.5cqh);margin-top:0;padding-top:.12em;line-height:1}
+.dz-navi-hoch.dz-navi-halb.dz-navi-vor .nvthen u{height:18cqh}

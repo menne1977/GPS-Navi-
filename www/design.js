@@ -184,7 +184,7 @@
       const sizeCss = `font-size:calc(var(--u)*${e.size || 6});color:${e.color};font-family:${FONTS[e.font] || FONTS.sans};font-weight:${e.weight || 600};justify-content:${e.align === 'l' ? 'flex-start' : e.align === 'r' ? 'flex-end' : 'center'}`;
       switch (e.t) {
         case 'text': n.style.cssText += ';' + sizeCss + tg(e); n.textContent = e.text; break;
-        case 'value': n.style.cssText += ';' + sizeCss + tg(e); n.innerHTML = '<span class="v"></span>' + (e.unit ? `<small>${esc(e.unit)}</small>` : ''); inner = n.querySelector('.v'); break;
+        case 'value': n.style.cssText += ';' + sizeCss + tg(e); n.innerHTML = '<span class="v"></span>' + (e.unit || Array.isArray(e.cyc) ? `<small>${esc(e.unit || '')}</small>` : ''); inner = n.querySelector('.v'); break;
         case 'road': n.style.cssText += ';' + sizeCss; n.innerHTML = '<span class="v"></span>'; inner = n.querySelector('.v'); break;
         case 'rect': {
           const fill = e.rgrad ? `radial-gradient(circle at 35% 25%,${stops(e.rgrad).join(',')})` : e.grad ? `linear-gradient(${+e.gang || 180}deg,${stops(e.grad).join(',')})` : e.color;
@@ -261,7 +261,7 @@
         const same = c.s === b.src;
         o.e = Object.assign({}, b, { src: c.s, unit: c.u != null ? c.u : (same ? b.unit : (CUNIT[c.s] || '')), dec: c.d != null ? c.d : (same ? b.dec : (CDEC[c.s] || 0)) });
         const sm = o.n.querySelector('small'); if (sm) sm.textContent = o.e.unit || '';
-        o.n.style.fontSize = 'calc(var(--u)*' + (c.z || ({ date: 0.5, wx: 0.6, time: 0.8, sat: 0.85, altell: 0.9, clock: 0.95 }[c.s] || 1) * (b.size || 6)) + ')';
+        o.n.style.fontSize = 'calc(var(--u)*' + (c.z || { date: 0.5, wx: 0.6, time: 0.8, sat: 0.85, altell: 0.9, clock: 0.95 }[c.s] || 1) * (b.size || 6) + ')';
         o.last = '';
         nodes.forEach((q) => { if (q.base.lab === b.id) q.n.textContent = c.l || lname(c.s); });
         try { localStorage.setItem(key, String(i)); } catch (_) { /* egal */ }
