@@ -308,7 +308,9 @@
               const tic = th && api.navIcon ? api.navIcon(th, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
               const thenH = th ? `<em class="nvthen">danach <u>${tic}</u> in ${fmD(th.d)}</em>` : '';
               const vc = vor ? '<canvas class="nvvor"></canvas>' : '', hoch = e.lay === 'hoch' || e.lay === 'gleich';
+              const oldVor = n.querySelector('canvas.nvvor'); // behalten, sonst blinkt die Straße
               n.querySelector('.dz-navi').innerHTML = e.lay === 'seite' ? `<div class="nvside"><div class="nvnow"><i>${ic}</i><b>${dist}</b><small>${esc(nv.street || '')}</small></div>${th ? `<em class="nvthen"><span>danach</span><u>${tic}</u><strong>${fmD(th.d)}</strong></em>` : ''}</div>${vor ? `<div class="nvlane">${vc}</div>` : ''}` : e.lay === 'spur' ? `<div class="nvlane">${vor ? vc : `<i>${ic}</i>`}</div><div class="nvinfo"><i>${ic}</i><span><b>${dist}</b><small>${esc(nv.street || '')}</small></span></div>${th ? `<em class="nvthen"><u>${tic}</u><span>danach<strong>in ${fmD(th.d)}</strong></span></em>` : ''}` : e.lay === 'pfeil' ? `<i>${ic}</i>${thenH}` : `${vor && hoch ? `<div class="nvtop"><i>${ic}</i>${vc}</div>` : `<i>${ic}</i>`}<span><b>${dist}</b><small>${esc(nv.street || '')}</small>${thenH}</span>${hoch ? '' : vc}`;
+              { const fresh = oldVor && n.querySelector('canvas.nvvor'); if (fresh) fresh.replaceWith(oldVor); }
             }
             break;
           }

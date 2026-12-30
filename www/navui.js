@@ -610,10 +610,16 @@
     if (!N.route || !N.st || !root.Ahead || look().vor === 'aus' || document.visibilityState === 'hidden') return;
     const cs = document.querySelectorAll('.nvvor'); if (!cs.length) return;
     const sp = (A.R.speed || 0) / 3.6, dt = Math.min(1.5, (performance.now() - N.stT) / 1000), t = Math.min(N.route.len, N.st.along + (sp > 1 && !N.st.off ? sp * dt : 0));
-    if (N.ahRt !== N.route || N.ahS == null || Math.abs(t - N.ahS) > 80) { N.ahS = t; N.ahRt = N.route; } else N.ahS += (t - N.ahS) * 0.35;
+    if (N.ahRt !== N.route || N.ahS == null || Math.abs(t - N.ahS) > 80) { N.ahS = t; N.ahRt = N.route; } else N.ahS += (t - N.ahS) * (1 - Math.exp(-Math.min(0.25, (performance.now() - (N.ahT || 0)) / 1000) / 0.18));
+    N.ahT = performance.now();
     cs.forEach((c) => { if (c.offsetParent !== null || c.getClientRects().length) Ahead.draw(c, N.route, N.ahS, sp); });
   }
-  setInterval(() => { try { aheadTick(); } catch (e) { /* Vorschau darf nie die Führung stören */ } }, 80);
+  // bis zu 30 Bilder pro Sekunde, im Takt der Anzeige
+  let ahLast = 0;
+  (function aheadFrame(ts) {
+    if (ts - ahLast > 30) { ahLast = ts; try { aheadTick(); } catch (e) { /* Vorschau darf nie die Führung stören */ } }
+    requestAnimationFrame(aheadFrame);
+  })(0);
   let lastKey = '';
   function paint(s) {
     const lv = A.live ? A.live() : null;
