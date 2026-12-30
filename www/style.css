@@ -538,3 +538,64 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 /* Scroll-Bereich in Designs: weitere Werte nach oben schieben */
 .dz-el.dz-scroll{display:block;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 .dz-scroll::-webkit-scrollbar{width:4px} .dz-scroll::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:4px}
+
+/* Navi "seite": links nächste Abbiegung und danach, rechts die Straße groß */
+.dz-navi-seite{flex-direction:row;align-items:stretch;gap:2cqw}
+.dz-navi-seite .nvside{flex:0 0 37cqw;display:flex;flex-direction:column;min-width:0;min-height:0}
+.dz-navi-seite .nvnow{flex:3 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1cqh}
+.dz-navi-seite .nvnow i{flex:none;height:25cqh;width:25cqh;max-width:34cqw}
+.dz-navi-seite .nvnow b{font-size:min(15cqh,10.5cqw);line-height:1;white-space:nowrap}
+.dz-navi-seite .nvnow small{font-size:min(6cqh,4.4cqw);line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%}
+.dz-navi-seite em.nvthen{flex:2 1 0;min-height:0;margin:0;padding:1cqh 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5cqh;line-height:1}
+.dz-navi-seite em.nvthen span{font-size:min(6cqh,4.4cqw)}
+.dz-navi-seite em.nvthen u{height:17cqh;width:17cqh}
+.dz-navi-seite em.nvthen strong{font-size:min(11cqh,8cqw);color:#fff;white-space:nowrap}
+.dz-navi-seite .nvlane{position:relative;flex:1 1 0;min-width:0}
+.dz-navi-seite .nvlane .nvvor{position:absolute;inset:0;width:100%;height:100%}
+.dz-navi-seite.dz-navi-idle{flex-direction:column;justify-content:center;align-items:center}
+
+/* Tour planen */
+#tpSheet{position:fixed;inset:0;z-index:70;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+#tpSheet[hidden]{display:none}
+.tpBox{width:min(640px,100%);max-height:92vh;overflow:auto;background:#0b1626;border:1px solid #2f8bff66;border-radius:22px 22px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));color:#fff}
+.tpHead{display:flex;align-items:center;justify-content:space-between} .tpHead b{font-size:21px}
+.tpHead button,.tpSaved>button[data-rev],.tpSaved>button[data-del]{width:48px;min-height:48px;border-radius:12px;border:1px solid #ffffff44;background:#14233d;color:#fff;font-size:20px;flex:none}
+#tpTabs{display:flex;gap:6px;margin:10px 0} #tpTabs button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:15px;font-weight:700}
+#tpTabs button.on,.tpChip.on{background:#2f8bff;border-color:#2f8bff}
+.tpL{margin:12px 0 6px;font-weight:700;opacity:.8}
+.tpC{display:flex;flex-wrap:wrap;gap:8px} .tpChip{padding:12px 14px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:16px}
+.tpIn{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap} .tpIn.col{flex-direction:column;align-items:stretch}
+.tpIn input[type=number]{width:84px} .tpIn input:not([type=checkbox]),#tpPaste{padding:11px;border-radius:10px;border:1px solid #ffffff44;background:#08111f;color:#fff;font-size:16px}
+#tpPaste{width:100%;box-sizing:border-box;margin-top:8px;user-select:text}
+.tpBox .act{width:100%;margin-top:10px}
+.tpHint{font-size:13px;opacity:.7;margin-top:6px}
+.tpRes{margin-top:14px;border-top:1px solid #ffffff22;padding-top:10px} .tpRes>b{font-size:24px;display:block} .tpRes small{display:block;opacity:.8;margin-top:4px}
+#tpMap{width:100%;height:190px;display:block;background:#08111f;border-radius:12px;margin-top:8px}
+.tpRow{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:16px;margin-top:8px} .tpRow small{display:block;opacity:.7}
+.tpSaved{display:flex;gap:6px;align-items:stretch} .tpSaved .tpRow{flex:1;min-width:0} .tpSaved>button[data-rev],.tpSaved>button[data-del]{margin-top:8px}
+#tpMsg{margin-top:10px;font-weight:700;color:#3ddc97} #tpMsg.bad,.tpRes small.bad{color:#ffb020}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:80;background:#000;color:var(--hc,#4dff88);overflow:hidden;font-family:system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+#hud[hidden]{display:none}
+.hudView{position:absolute;inset:4vmin;display:flex;flex-direction:column;justify-content:center;gap:2vmin;transform-origin:50% 50%}
+.hudGrid{position:absolute;inset:0;pointer-events:none;border:3px solid currentColor;background:repeating-linear-gradient(0deg,transparent 0 calc(12.5% - 1px),#ffffff55 calc(12.5% - 1px) 12.5%),repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#ffffff55 calc(12.5% - 1px) 12.5%)}
+.hudGrid[hidden]{display:none}
+.hudMain{display:flex;align-items:center;justify-content:center;gap:6vmin}
+.hudSpeed{display:flex;align-items:baseline;gap:2vmin} .hudSpeed b{font-size:min(46vmin,30vw);line-height:.95;font-weight:800} .hudSpeed small{font-size:6vmin}
+.hudSpeed[data-warn=o]{color:#ff9a1a} .hudSpeed[data-warn=r]{color:#ff3b30}
+.hudLim{width:23vmin;height:23vmin;border-radius:50%;border:3vmin solid #ff2d2d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10vmin;font-weight:800;flex:none}
+.hudLim[hidden]{display:none}
+.hudNav{display:flex;align-items:center;justify-content:center;gap:4vmin} .hudNav[hidden]{display:none}
+.hudNav i{width:22vmin;height:22vmin;display:flex} .hudNav i svg{width:100%;height:100%}
+.hudNav span{display:flex;flex-direction:column;min-width:0} .hudNav b{font-size:13vmin;line-height:1} .hudNav small{font-size:5.5vmin} .hudNav em{font-style:normal;font-size:5vmin;opacity:.8}
+.hudFoot{display:flex;justify-content:center;gap:6vmin;font-size:6vmin}
+.hudBtns{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;opacity:.6}
+.hudBtns button{width:48px;height:48px;border-radius:12px;border:1px solid #ffffff44;background:#111;color:#fff;font-size:22px}
+.hudSet{position:absolute;left:0;bottom:0;width:min(460px,100%);max-height:78vh;overflow:auto;background:#0b1626ee;border-radius:0 18px 0 0;padding:12px 14px;box-sizing:border-box;color:#fff;font-size:15px}
+.hudSet[hidden]{display:none}
+.hudHead{display:flex;justify-content:space-between;align-items:center} .hudHead b{font-size:19px}
+.hudHead button,.hudChip{padding:10px 13px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:15px} .hudChip.on{background:#2f8bff;border-color:#2f8bff;color:#fff!important}
+.hudL{margin:12px 0 6px;font-weight:700;opacity:.8} .hudC{display:flex;flex-wrap:wrap;gap:8px}
+.hudSl{display:block;margin-top:10px} .hudSl input{width:100%;height:36px} .hudSl output{float:right;font-weight:700}
+.hudCk{display:flex;align-items:center;gap:10px;padding:8px 0} .hudCk input,.tpIn input[type=checkbox]{flex:none}

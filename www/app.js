@@ -510,11 +510,11 @@
   const mirrorDesign = (d) => (DFiles ? DFiles.save({ name: d.name, text: JSON.stringify(d) }).catch(() => null) : Promise.resolve(null));
   { const put0 = Design.Store.put; Design.Store.put = async (d) => { const r = await put0(d); mirrorDesign(d); return r; }; }
   // Mitgelieferte Navi-Designs (www/vorlagen) einmalig in die Design-Liste übernehmen
-  const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Cockpit', 'Tacho-Cockpit-Spur', 'Tacho-Cockpit-Hoch', 'Tacho-Navi-Drei', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
+  const NAVI_TPL = ['Navi-Quer', 'Navi-Hochformat', 'Navi-Split-Hoch', 'Navi-Split-Quer', 'Tacho-Quer-Kacheln', 'Tacho-Cockpit', 'Tacho-Cockpit-Spur', 'Tacho-Cockpit-Gross', 'Tacho-Cockpit-Hoch', 'Tacho-Navi-Drei', 'Tacho-Navi-Links', 'Tacho-Navi-Band', 'Tacho-Navi-Hoch', 'Tacho-Rund-Navi', 'Tacho-Eckig-Navi', 'Tacho-Digital-Navi', 'Tacho-Balken-Navi'];
   async function installNaviTpl(force) {
-    if (!force && S.naviTpl === 11) return 0; let n = 0;
-    for (const f of (!force && (S.naviTpl === 9 || S.naviTpl === 10) ? ['Tacho-Cockpit-Spur'] : !force && S.naviTpl === 8 ? ['Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : !force && S.naviTpl >= 6 ? ['Tacho-Navi-Drei', 'Tacho-Cockpit', 'Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur'] : NAVI_TPL)) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
-    S.naviTpl = 11; save(true); return n;
+    if (!force && S.naviTpl === 12) return 0; let n = 0;
+    for (const f of (!force && S.naviTpl === 11 ? ['Tacho-Cockpit-Gross'] : !force && (S.naviTpl === 9 || S.naviTpl === 10) ? ['Tacho-Cockpit-Spur', 'Tacho-Cockpit-Gross'] : !force && S.naviTpl === 8 ? ['Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur', 'Tacho-Cockpit-Gross'] : !force && S.naviTpl >= 6 ? ['Tacho-Navi-Drei', 'Tacho-Cockpit', 'Tacho-Cockpit-Hoch', 'Tacho-Cockpit-Spur', 'Tacho-Cockpit-Gross'] : NAVI_TPL)) { try { const r = await fetch('vorlagen/' + f + '.tacho.json'); if (!r.ok) continue; const d = Design.parse(await r.text()); delete d.warn; await Design.Store.put(d); n++; } catch (_) { /* weiter */ } }
+    S.naviTpl = 12; save(true); return n;
   }
   setTimeout(() => installNaviTpl(false).then((n) => { if (n) toast('Neue Tacho-Designs sind da (Antippen wechselt die Werte): Einstellungen → Tacho-Designs.', 7000); }).catch(() => {}), 2500);
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.dz-navi') && window.NavUI) NavUI.show(); });
@@ -658,6 +658,8 @@
     const url = o.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lon}&travelmode=driving` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.query || '')}`;
     window.open(url, '_blank');
   }
+  if (window.Hud) Hud.init(designApi);
+  if (window.TourPlan) TourPlan.init({ fetch: (u, o) => fetch(u, o), toast, here: () => (R.lat != null ? { lat: R.lat, lon: R.lon } : null), navigate: (d) => window.NavUI && NavUI.start(d) });
   if (window.NavUI) NavUI.init({
     R, S, toast, save, hasNaviEl: () => !!(cur && cur.d && cur.d.els.some((e) => e.t === 'navi')), fetch: (u, o) => fetch(u, o), roads: () => engine.roads, heading: () => headingNow(),
     live: () => { const av = altVals(), h = headingNow(); return { speed: S.decimals ? fmt(R.speed * fu(), 1) : String(Math.round(R.speed * fu())), unit: uName(), limit: R.limit && R.limit.v != null ? String(Math.round(R.limit.v * fu())) : (R.limit && R.limit.kind === 'none' ? '∞' : '–'), alt: av.sel != null ? Math.round(av.sel) + ' m' : '–', altName: 'Höhe ' + ALTN[S.altRef], dir: h != null ? dirName(h) + ' ' + Math.round(h) + '°' : '–' }; },
@@ -905,6 +907,8 @@
       case 'settotal': S.total = a.n; msg = 'Gesamtkilometer ' + a.n + '.'; break;
       case 'tour': msg = tourSet(a.k, a.on); break;
       case 'touren': openSheet('tours'); msg = 'Deine Touren.'; break;
+      case 'hud': if (window.Hud) { closeSheet(); if (a.on) Hud.open(); else Hud.close(); } msg = a.on ? 'HUD an.' : 'HUD aus.'; break;
+      case 'rundkurs': closeSheet(); if (window.TourPlan) TourPlan.voice(a); msg = a.km || a.min ? 'Ich plane den Rundkurs.' : 'Rundkurs planen.'; break;
       case 'navi': S.navi = a.id; msg = 'Navigation mit ' + NAVI[a.id] + '.'; break;
       case 'phone': phoneAct(a).then((t) => { if (t) say(t); }).catch((e) => say(errMsg(e))); break;
       case 'openapp': case 'closeapp': case 'sys': case 'scroll': case 'click': case 'type': case 'media': case 'sysvol': case 'split': case 'navto': case 'navopt': case 'navstop': case 'navinfo': case 'navrepeat': case 'navshow': case 'navsave': case 'navwalk': case 'navtheme': case 'navzoom': case 'navavoid': case 'naviorient': case 'navoffline': case 'navalt': case 'navshare': case 'navlook': case 'navjam': case 'navgo': case 'navplus':
@@ -955,6 +959,7 @@
       ${chk('awake', 'Bildschirm anlassen')}`);
     h += det('tilesec', 'Werte (Kacheln)', () => `<div class="info">Häkchen = sichtbar. Pfeile verschieben. Oder per Sprache: „Zeige Höhe“, „Verstecke Trip“.</div>` +
       order.map((v) => `<div class="tl"><label><input type="checkbox" data-tile="${v.id}" ${v.on ? 'checked' : ''}> ${v.name}</label>${v.on && v.id !== 'tank' && v.id !== 'stau' ? `<button class="mv" data-grp="${v.id}" title="Mehrere Werte auf dieser Kachel">⇄ ${grpOf(v.id).length}</button>` : ''}${v.on ? `<button class="mv" data-mv="${v.id}" data-d="-1">↑</button><button class="mv" data-mv="${v.id}" data-d="1">↓</button>` : ''}</div>${grpOpen === v.id ? `<div class="gm"><div class="info">Diese Kachel zeigt der Reihe nach (Antippen wechselt):</div>${TILES.filter((q) => q[0] !== 'tank' && q[0] !== 'stau').map((q) => `<label class="gml"><input type="checkbox" data-gm="${v.id}|${q[0]}" ${grpOf(v.id).includes(q[0]) ? 'checked' : ''}> ${q[1]}</label>`).join('')}<button class="mv" data-grp0="${v.id}">Standard</button></div>` : ''}`).join(''));
+    h += det('plan', 'Rundkurs, GPX-Import und HUD', () => `<button class="act pri" data-do="tourplan">🔄 Rundkurs oder KI-Tour planen</button><button class="act" data-do="tourgpx">📥 GPX / Tracks importieren</button><button class="act" data-do="hud">🪟 HUD für die Windschutzscheibe</button>`);
     h += det('tours', 'Touren-Aufzeichnung', () => {
       const o = window.Track ? Track.opt : {}, sw = (k, l, s) => `<div class="row"><label>${l}<small>${s}</small></label><input type="checkbox" data-tour="${k}" ${o[k] ? 'checked' : ''}></div>`;
       return `${sw('day', 'Tagesstrecke aufzeichnen', 'jeder Tag wird eine eigene Tour')}
@@ -1057,6 +1062,8 @@
     if (d === 'close') closeSheet();
     if (d === 'phoneperm') { if (!Phone) toast('Nur in der APK'); else Phone.ensure().then((r) => toast(r.ok ? 'Telefon und Kontakte erlaubt' : 'Nicht erlaubt. In den App-Infos unter Berechtigungen freigeben.', 6000)); }
     if (d === 'dnew') openCreator(null);
+    if (d === 'tourplan' || d === 'tourgpx') { closeSheet(); TourPlan.open(d === 'tourgpx' ? 'gpx' : 'rund'); }
+    if (d === 'hud') { closeSheet(); Hud.open(); }
     if (d === 'gguide') { const o = document.createElement('div'); o.className = 'guide'; o.innerHTML = '<div class="gbox">' + Guide.html() + '<button class="act pri" data-g="ai">KI-Text kopieren</button><button class="act" data-g="x">Schließen</button></div>'; o.onclick = (ev) => { const g = ev.target.dataset.g; if (g === 'x' || ev.target === o) o.remove(); if (g === 'ai') copyAi(); }; document.body.appendChild(o); }
     if (d === 'gai') copyAi();
     if (d === 'dpaste') { const o = document.createElement('div'); o.className = 'guide'; o.innerHTML = '<div class="gbox"><h3>Design-Text einfügen</h3><textarea id="gpaste" placeholder="Hier den Text der KI einfügen"></textarea><button class="act pri" data-g="ok">Laden</button><button class="act" data-g="x">Abbrechen</button></div>'; o.onclick = async (ev) => { const g = ev.target.dataset.g; if (g === 'x') o.remove(); if (g === 'ok') { try { const dd = await importText($('#gpaste').value); o.remove(); toast('Design geladen: ' + dd.name + '. Jetzt oben auswählen.', 6000); buildPanel('designs'); } catch (er) { toast('Das ist kein gültiges Design: ' + errMsg(er), 7000); } } }; document.body.appendChild(o); }

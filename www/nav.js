@@ -107,7 +107,8 @@
   async function valhalla(a, b, fetchFn, co) {
     co = co || {};
     const costing = co.costing || 'auto';
-    const req = { locations: [{ lat: a.lat, lon: a.lon, type: 'break' }, { lat: b.lat, lon: b.lon, type: 'break' }], costing, directions_options: { language: 'de-DE', units: 'kilometers' } };
+    const mid = (co.via || []).map((p) => ({ lat: p.lat, lon: p.lon, type: co.viaType || 'through' }));
+    const req = { locations: [{ lat: a.lat, lon: a.lon, type: 'break' }].concat(mid, [{ lat: b.lat, lon: b.lon, type: 'break' }]), costing, directions_options: { language: 'de-DE', units: 'kilometers' } };
     if (co.opt) { req.costing_options = {}; req.costing_options[costing] = co.opt; }
     if (co.alt) req.alternates = co.alt;
     if (co.polys && co.polys.length) req.exclude_polygons = co.polys;
@@ -118,6 +119,11 @@
     const trips = [j.trip].concat((j.alternates || []).map((x) => x.trip)).filter((t) => t && t.legs && t.legs.length);
     if (!trips.length) throw new Error('Keine Route');
     return trips.map(parseTrip);
+  }
+  // Route durch alle Punkte (Rundkurs, KI-Tour, Wegpunkte); „through“ verhindert Wenden an Zwischenpunkten, „via“ ist der Ersatz
+  async function through(points, fetchFn, co) {
+    const n = points.length, one = (viaType) => valhalla(points[0], points[n - 1], fetchFn, Object.assign({}, co, { via: points.slice(1, n - 1), viaType })).then((r) => r[0]);
+    try { return await one('through'); } catch (_) { return one('via'); }
   }
   async function viaValhalla(a, b, fetchFn) { return (await valhalla(a, b, fetchFn, {}))[0]; }
 
@@ -496,6 +502,6 @@
   const fmtDist = (m) => (m == null ? '–' : m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.round(m / 10) * 10 + ' m');
   const fmtTime = (s) => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
 
-  const api = { proj, rails, cams, icon, finish, overpass, geocode, route, plan, describe, curviness, scenic, LAND, Guide, decode6, hav, ARROW, fmtDist, fmtTime, distSay: Guide.dist };
+  const api = { through, proj, rails, cams, icon, finish, overpass, geocode, route, plan, describe, curviness, scenic, LAND, Guide, decode6, hav, ARROW, fmtDist, fmtTime, distSay: Guide.dist };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Nav = api;
 })(typeof window !== 'undefined' ? window : globalThis);

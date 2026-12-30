@@ -109,6 +109,9 @@
     if ((m = s.match(/^(?:karten ?farbe|karte)\s+(nacht|tag|kontrast|natur|grau)$/))) return { act: 'navtheme', id: m[1] };
     if ((m = s.match(/^(?:(tages|gesamt)?(?:strecken?|touren?)?[- ]?aufzeichnung|(?:die )?(tages|gesamt)strecke aufzeichnen|(höhen(?:verlauf|aufzeichnung)))\s*(an|ein|aus|starten|start|stoppen|stopp|beenden|einschalten|ausschalten)?$/)) && (m[4] || m[2])) { const w = m[1] || m[2]; return { act: 'tour', k: m[3] ? 'alt' : w === 'gesamt' ? 'total' : 'day', on: !/^(aus|stop|beenden)/.test(m[4] || 'an') }; }
     if (/^(?:(?:zeige|öffne) )?(?:meine |die )?touren$/.test(s)) return { act: 'touren' };
+    if ((m = s.match(/^(?:(?:starte|zeige|öffne) )?(?:das )?(?:hud|head ?up(?: display)?|hudup(?: display)?)(?: (an|ein|aus|starten|beenden|schließen))?$/))) return { act: 'hud', on: !/^(aus|beenden|schließen)$/.test(m[1] || '') };
+    if ((m = s.match(/^(?:plane |starte )?(?:einen |eine )?(?:rundkurs|rundtour|rundfahrt)(?: (?:von |über )?(\d+) ?(kilometer|km|stunden?|minuten?))?(?: planen)?$/))) { const n = +m[1] || 0, u = m[2] || ''; return { act: 'rundkurs', km: /^k/.test(u) ? n : 0, min: /^stunde/.test(u) ? n * 60 : /^minute/.test(u) ? n : 0 }; }
+    if (/^tour planen$/.test(s)) return { act: 'rundkurs', km: 0, min: 0 };
     if ((m = s.match(/^(?:navi\s+)?(?:erste\s+)?ansage\s+(?:ab|bei|nach|schon bei|früher bei)?\s*(250|500|750|1000|einem|1|ein)\s*(meter|metern|m|kilometer|km)?$|^(?:navi\s+)?ansage nach tempo$/))) { const v = !m[1] ? 'auto' : (/^(einem|1|ein)$/.test(m[1]) || /kilo|km/.test(m[2] || '')) ? '1000' : m[1]; return { act: 'navlook', p: { ann: v }, say: 'Erste Ansage ' + (v === 'auto' ? 'nach Tempo.' : v === '1000' ? 'bei einem Kilometer.' : 'bei ' + v + ' Metern.') }; }
     if ((m = s.match(/^navi\s+(leiste oben|oben|leiste unten|unten|fenster|schwebend|aus|ausblenden|im design)$/))) { const w = m[1], v = /oben/.test(w) ? 'oben' : /unten/.test(w) ? 'unten' : /fenster|schwebend/.test(w) ? 'fenster' : /design/.test(w) ? 'design' : 'aus'; return { act: 'navlook', p: { dock: v }, say: 'Navi ' + ({ oben: 'oben im Tacho', unten: 'unten im Tacho', fenster: 'als Fenster', design: 'im Design', aus: 'ausgeblendet' })[v] + '.' }; }
     if ((m = s.match(/^(?:navi\s+)?(?:pfeil|pfeile|schrift|anzeige)\s+(normal|groß|größer|sehr groß|riesig)$/))) { const v = m[1] === 'normal' ? 'normal' : /sehr|riesig/.test(m[1]) ? 'riesig' : 'gross'; return { act: 'navlook', p: { size: v }, say: 'Navi-Anzeige ' + m[1] + '.' }; }
@@ -261,7 +264,7 @@
   }
 
   const HELP = [
-    'Aufzeichnung an / aus', 'Gesamtstrecke aufzeichnen', 'Höhenverlauf an / aus', 'Touren',    'Wie schnell darf ich fahren?', 'Wie schnell fahre ich?', 'Zeige Höhe', 'Höhe über NAP', 'Ruf Peter an', 'Wähle 0171 1234567', 'Auflegen', 'Annehmen', 'Nummer von Peter', 'Wer hat angerufen', 'Höhe über Normalnull', 'Höhe Ellipsoid', 'Verstecke Beschleunigung', 'Nur Tempo', 'Alle Werte',
+    'Aufzeichnung an / aus', 'Gesamtstrecke aufzeichnen', 'Höhenverlauf an / aus', 'Touren', 'HUD an / aus', 'Rundkurs 50 Kilometer', 'Rundkurs 2 Stunden',    'Wie schnell darf ich fahren?', 'Wie schnell fahre ich?', 'Zeige Höhe', 'Höhe über NAP', 'Ruf Peter an', 'Wähle 0171 1234567', 'Auflegen', 'Annehmen', 'Nummer von Peter', 'Wer hat angerufen', 'Höhe über Normalnull', 'Höhe Ellipsoid', 'Verstecke Beschleunigung', 'Nur Tempo', 'Alle Werte',
     'Thema Nacht / Tag / Neon / Rot', 'Akzentfarbe Orange', 'Querformat / Hochformat / Automatisch drehen',
     'Spalten drei', 'Schrift größer', 'Kacheln kleiner', 'Fahrzeug Motorrad / Auto / Gespann / Lkw',
     'Toleranz fünf', 'Warnton an / aus', 'Limit ansagen an / aus', 'Meilen / Kilometer pro Stunde',

@@ -19,3 +19,6 @@ Beispiele erzeugt `node tools/make-designs.js`. Bilder liegen als Data-URL in de
 
 ### Scroll-Bereich
 `{"t":"scroll","id":"s1","x":66,"y":14,"w":32,"h":83}` – Elemente mit `"sc":"s1"` liegen darin; ihr x/y/w/h sind Prozent dieses Bereichs, y darf über 100 gehen. Der Bereich muss in `els` vor seinen Elementen stehen.
+
+### Navi-Aufbau "seite"
+`{"t":"navi","lay":"seite"}`: links nächste Abbiegung mit Pfeil und darunter „danach“, rechts die Straßen-Vorschau über die volle Höhe. Vorlage: „Tacho Cockpit Groß“.

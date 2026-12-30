@@ -16,10 +16,13 @@
     const get = (attrs, k) => { const m = attrs.match(new RegExp('\\b' + k + '\\s*=\\s*"([^"]*)"')) || attrs.match(new RegExp('\\b' + k + "\\s*=\\s*'([^']*)'")); return m ? parseFloat(m[1]) : NaN; };
     const rte = [], trk = []; let m;
     while ((m = re.exec(text))) { const p = { lat: get(m[2], 'lat'), lon: get(m[2], 'lon') }; if (isFinite(p.lat) && isFinite(p.lon)) (m[1] === 'rtept' ? rte : trk).push(p); }
-    const use = rte.length >= 2 ? rte : trk; use.forEach((p) => pts.push(p));
-    if (pts.length < 2) throw new Error('Keine Strecke in der Datei gefunden');
+    const wpts = [], wr = /<wpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/wpt>)/g;
+    while ((m = wr.exec(text))) { const nm2 = (m[2] || '').match(/<name>\s*(?:<!\[CDATA\[)?([^<\]]*)/); const p = { lat: get(m[1], 'lat'), lon: get(m[1], 'lon'), name: nm2 ? nm2[1].trim() : '' }; if (isFinite(p.lat) && isFinite(p.lon)) wpts.push(p); }
+    const kind = rte.length >= 2 ? 'rte' : trk.length >= 2 ? 'trk' : 'wpt';
+    const use = kind === 'rte' ? rte : kind === 'trk' ? trk : wpts; use.forEach((p) => pts.push(p));
+    if (pts.length < 2 && !wpts.length) throw new Error('Keine Strecke in der Datei gefunden');
     const nm = text.match(/<name>\s*(?:<!\[CDATA\[)?([^<\]]*)/);
-    return { pts, name: nm ? nm[1].trim() : '' };
+    return { pts, wpts, kind, name: nm ? nm[1].trim() : '' };
   }
   const TXT = { right: 'rechts abbiegen', slight_right: 'leicht rechts halten', sharp_right: 'scharf rechts abbiegen', left: 'links abbiegen', slight_left: 'leicht links halten', sharp_left: 'scharf links abbiegen', uturn: 'wenden' };
   // Streckenpunkte → Route mit selbst erkannten Abbiegungen (ohne Straßennamen)
@@ -161,11 +164,7 @@
     const m = (label || 'Strecke') + ': ' + fmtKm(r.rt.len) + ', ' + (r.rt.steps.length - 2) + ' Abbiegungen. Ich führe dich entlang der Strecke.';
     toast(m, 7000); return m;
   }
-  async function importGpx() {
-    if (!window.Creator || !Creator.pickFile) { toast('Dateiauswahl nicht verfügbar', 4000); return; }
-    const f = await Creator.pickFile('.gpx,application/gpx+xml,application/xml,text/xml'); if (!f) return;
-    try { const g = gpxParse(await f.text()); await startRoute(routeFromPoints(g.pts, g.name), g.name || f.name); } catch (e) { toast('GPX: ' + ((e && e.message) || e), 6000); }
-  }
+  function importGpx() { return root.TourPlan ? root.TourPlan.importFile() : toast('Import nicht verfügbar', 4000); }
   async function driveTrack(id) {
     const t = window.Track && await Track.get(id || Track.dayId(Date.now()));
     if (!t || t.pts.length < 2) { toast('Heute keine aufgezeichnete Strecke. Einschalten unter Einstellungen → Touren-Aufzeichnung.', 6000); return; }
@@ -410,10 +409,13 @@
       + row('np-via', '➕', 'Zwischenstopp hinzufügen', N.via && N.via.length ? N.via.length + ' eingeplant' : 'Ort suchen, Route wird angepasst')
       + row('np-prof', '⛰', 'Höhenprofil', 'Steigung und Gefälle der Route') + row('np-wx', '🌦', 'Wetter auf der Route', 'Regen, Glätte, Sturm')
       + '<div class="mnSec">Strecken</div>'
+      + row('np-tour', '🔄', 'Rundkurs oder KI-Tour planen', 'nach Kilometern oder Zeit') + row('np-hud', '🪟', 'HUD für die Windschutzscheibe', 'gespiegelt, Neigung einstellbar')
       + row('np-gin', '📥', 'GPX-Strecke laden', 'aus Komoot und anderen Apps') + row('np-gout', '📤', 'Route als GPX teilen', 'Datei an andere Apps') + row('np-tgo', '🔁', 'Heutige Tour erneut fahren', 'aus der Touren-Aufzeichnung') + row('np-tout', '📤', 'Heutige Tour als GPX', 'Datei an andere Apps');
   }
   function run(m) {
     switch (m) {
+      case 'np-tour': return root.TourPlan && root.TourPlan.open();
+      case 'np-hud': return root.Hud && root.Hud.open();
       case 'np-fuel': return poiAlong('fuel'); case 'np-rest': return poiAlong('rest'); case 'np-park': return poiAlong('park');
       case 'np-via': return askVia(); case 'np-prof': return profile(); case 'np-wx': return weather();
       case 'np-gin': return importGpx(); case 'np-gout': return shareRoute(); case 'np-tgo': return driveTrack(); case 'np-tout': return shareTrack();
@@ -436,8 +438,8 @@
     });
     const pl = $('nsPlaces');
     if (pl && !$('npBtns')) {
-      const d = document.createElement('div'); d.id = 'npBtns'; d.innerHTML = '<button class="act" data-npb="gin">📥 GPX-Strecke laden</button><button class="act" data-npb="tgo">🔁 Gefahrene Strecke erneut fahren</button>';
-      pl.parentNode.insertBefore(d, pl); d.addEventListener('click', (e) => { const b = e.target.closest('[data-npb]'); if (!b) return; if (b.dataset.npb === 'gin') importGpx(); else driveTrack(); });
+      const d = document.createElement('div'); d.id = 'npBtns'; d.innerHTML = '<button class="act" data-npb="plan">🔄 Rundkurs oder KI-Tour planen</button><button class="act" data-npb="gin">📥 GPX-Strecke laden</button><button class="act" data-npb="tgo">🔁 Gefahrene Strecke erneut fahren</button>';
+      pl.parentNode.insertBefore(d, pl); d.addEventListener('click', (e) => { const b = e.target.closest('[data-npb]'); if (!b) return; if (b.dataset.npb === 'plan') root.TourPlan.open('rund'); else if (b.dataset.npb === 'gin') importGpx(); else driveTrack(); });
     }
   }
   root.NavPlus = Object.assign({ init, menuHTML, onMenu, voice, onPos, onTick, afterRoute, addStop, replanVia, importGpx, startRoute, driveTrack, sendTrack }, pure);
