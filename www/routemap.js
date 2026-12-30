@@ -92,7 +92,7 @@
       + '<div class="rmSide"><div class="rmTabs"><button data-rm="orte">Orte</button><button data-rm="turns">Abbiegungen</button></div><div class="rmList"></div><div class="rmPick"></div></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', onClick);
-    el.addEventListener('change', (e) => { if (e.target.dataset.rm === 'sort' && S.pick) { S.pick.sort = e.target.checked; pickList(); redraw(); } });
+    el.addEventListener('change', (e) => { if (e.target.dataset.opt && S.pick && S.o.pick.onOption) S.o.pick.onOption(e.target.dataset.opt, e.target.checked); if (e.target.dataset.rm === 'sort' && S.pick) { S.pick.sort = e.target.checked; pickList(); redraw(); } });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.rmQ')) search(); });
     const cv = el.querySelector('canvas'); gestures(cv);
     if (root.ResizeObserver) new ResizeObserver(() => { if (open_) { if (S.fitted && !S.pick) fit(); redraw(); } }).observe(el.querySelector('.rmMap'));
@@ -121,6 +121,8 @@
     q('.rmT b').textContent = (o.name || 'Strecke') + ' · ' + km(o.rt.len);
     q('.rmT small').textContent = (o.rt.dur ? 'etwa ' + root.Nav.fmtTime(o.rt.dur) + ' · ' : '') + 'grün = Anfang, violett = Ende';
     fit(); list(); redraw();
+    const now = q('.rmNow');
+    if (o.note) { now.innerHTML = '<span>' + esc(o.note) + '</span>'; now.hidden = false; const me = S; setTimeout(() => { if (S === me && !anim) now.hidden = true; }, 6000); }
     if (!S.places) loadPlaces(o.rt);
   }
 
@@ -156,6 +158,7 @@
       + (p.msg ? `<div class="rmMsg">${esc(p.msg)}</div>` : '')
       + `<div class="rmTwo"><button data-rm="undo">↶ Zurück</button><button data-rm="clear">🗑 Alle</button></div>`
       + `<label class="rmCk"><input type="checkbox" data-rm="sort" ${p.sort ? 'checked' : ''}> Reihenfolge automatisch</label>`
+      + (S.o.pick.options ? S.o.pick.options().map(([k, t, on]) => `<label class="rmCk"><input type="checkbox" data-opt="${k}" ${on ? 'checked' : ''}> ${t}</label>`).join('') : '')
       + `<div class="rmFind"><input class="rmQ" type="search" placeholder="Ort suchen" value="${esc(term)}"><button data-rm="find" aria-label="Suchen">🔍</button></div>`
       + via.map((q, i) => `<div class="rmPt"><button class="rmGoPt" data-pt="${p.pts.indexOf(q)}"><i>${i + 1}</i>${esc(q.name || 'Punkt ' + (i + 1))}</button><button data-del="${p.pts.indexOf(q)}" aria-label="Löschen">✕</button></div>`).join('');
     if (S.o.pick.onChange) S.o.pick.onChange(p.pts, p.sort);
