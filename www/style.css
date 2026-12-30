@@ -541,7 +541,7 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 
 /* Navi "seite": links nächste Abbiegung und danach, rechts die Straße groß */
 .dz-navi-seite{flex-direction:row;align-items:stretch;gap:2cqw}
-.dz-navi-seite .nvside{flex:0 0 37cqw;display:flex;flex-direction:column;min-width:0;min-height:0}
+.dz-navi-seite .nvside{flex:0 0 var(--nvs,37cqw);display:flex;flex-direction:column;min-width:0;min-height:0}
 .dz-navi-seite .nvnow{flex:3 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1cqh}
 .dz-navi-seite .nvnow i{flex:none;height:25cqh;width:25cqh;max-width:34cqw}
 .dz-navi-seite .nvnow b{font-size:min(15cqh,10.5cqw);line-height:1;white-space:nowrap}
@@ -552,6 +552,12 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 .dz-navi-seite em.nvthen strong{font-size:min(11cqh,8cqw);color:#fff;white-space:nowrap}
 .dz-navi-seite .nvlane{position:relative;flex:1 1 0;min-width:0}
 .dz-navi-seite .nvlane .nvvor{position:absolute;inset:0;width:100%;height:100%}
+.dz-navi-breit .nvnow i{height:27cqh;width:27cqh;max-width:calc(var(--nvs)*.9)}
+.dz-navi-breit .nvnow b{font-size:min(18cqh,calc(var(--nvs)*.3))}
+.dz-navi-breit .nvnow small{font-size:min(7cqh,calc(var(--nvs)*.12))}
+.dz-navi-breit em.nvthen span{font-size:min(7cqh,calc(var(--nvs)*.12))}
+.dz-navi-breit em.nvthen u{height:18cqh;width:18cqh}
+.dz-navi-breit em.nvthen strong{font-size:min(14cqh,calc(var(--nvs)*.23))}
 .dz-navi-seite.dz-navi-idle{flex-direction:column;justify-content:center;align-items:center}
 
 /* Tour planen */

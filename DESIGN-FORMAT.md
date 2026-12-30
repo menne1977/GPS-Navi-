@@ -22,3 +22,5 @@ Beispiele erzeugt `node tools/make-designs.js`. Bilder liegen als Data-URL in de
 
 ### Navi-Aufbau "seite"
 `{"t":"navi","lay":"seite"}`: links nächste Abbiegung mit Pfeil und darunter „danach“, rechts die Straßen-Vorschau über die volle Höhe. Vorlage: „Tacho Cockpit Groß“.
+
+`"side": 28–65` legt die Breite der Pfeil-Spalte in Prozent fest (Standard 37); ab 46 werden Pfeile und Schrift größer.

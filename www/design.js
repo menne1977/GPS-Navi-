@@ -303,6 +303,8 @@
             if (o.last !== key) {
               o.last = key; const ic = api.navIcon ? api.navIcon(nv, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
               n.querySelector('.dz-navi').className = 'dz-navi dz-navi-' + (e.lay || 'quer') + (e.box ? ' dz-navi-box' : '') + (e.halb ? ' dz-navi-halb' : '') + (vor ? ' dz-navi-vor' : '');
+              // "side" = Breite der Pfeil-Spalte in Prozent (Aufbau "seite")
+              { const side = e.lay === 'seite' && +e.side ? Math.min(65, Math.max(28, +e.side)) : 0, box = n.querySelector('.dz-navi'); if (side) box.style.setProperty('--nvs', side + 'cqw'); else box.style.removeProperty('--nvs'); box.classList.toggle('dz-navi-breit', side >= 46); }
               const tic = th && api.navIcon ? api.navIcon(th, { style: sty, col: colr, bg: '#0b1626', anim: lk.anim }) : '';
               const thenH = th ? `<em class="nvthen">danach <u>${tic}</u> in ${fmD(th.d)}</em>` : '';
               const vc = vor ? '<canvas class="nvvor"></canvas>' : '', hoch = e.lay === 'hoch' || e.lay === 'gleich';
