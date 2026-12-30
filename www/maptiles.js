@@ -3,13 +3,15 @@
 (function (root) {
   const URL_ = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
   const cache = new Map(), MAX = 220;
-  let listeners = null;
+  const listeners = [];
+  let queued = 0;
+  const loaded = () => { if (!queued) queued = setTimeout(() => { queued = 0; listeners.forEach((fn) => fn()); }, 60); };
   function tile(z, x, y) {
     const k = z + '/' + x + '/' + y; let t = cache.get(k);
     if (t && t.bad && Date.now() - t.bad > 30000) { cache.delete(k); t = null; }
     if (t) { cache.delete(k); cache.set(k, t); return t; }
     t = { img: new Image(), ok: false, bad: 0 };
-    t.img.onload = () => { t.ok = true; if (listeners) listeners(); };
+    t.img.onload = () => { t.ok = true; loaded(); };
     t.img.onerror = () => { t.bad = Date.now(); };
     t.img.src = URL_(z, x, y); cache.set(k, t);
     if (cache.size > MAX) cache.delete(cache.keys().next().value);
@@ -41,5 +43,5 @@
     const t = '© OpenStreetMap'; g.save(); g.font = '10px sans-serif'; const w = g.measureText(t).width + 8;
     g.fillStyle = '#ffffffcc'; g.fillRect(W - w, H - 14, w, 14); g.fillStyle = '#222'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, W - w + 4, H - 7); g.restore();
   }
-  root.MapTiles = { draw, credit, onLoad: (fn) => { listeners = fn; } };
+  root.MapTiles = { draw, credit, onLoad: (fn) => { listeners.push(fn); } };
 })(window);

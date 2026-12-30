@@ -122,7 +122,22 @@
     return { points: out, missing };
   }
 
-  const pure = { ring, snap, loop, parsePlan, aiPrompt, resolve, move };
+  // Angetippte Punkte zu einer möglichst kurzen Runde ordnen (nächster Nachbar, dann Überkreuzungen auflösen)
+  function order(start, pts) {
+    const rest = pts.slice(), path = [];
+    let cur = start;
+    while (rest.length) { let bi = 0; rest.forEach((q, i) => { if (dist(cur, q) < dist(cur, rest[bi])) bi = i; }); cur = rest.splice(bi, 1)[0]; path.push(cur); }
+    const all = [start].concat(path, [start]);
+    for (let again = true, n = 0; again && n < 30; n++) {
+      again = false;
+      for (let i = 1; i < all.length - 2; i++) for (let j = i + 1; j < all.length - 1; j++) {
+        if (dist(all[i - 1], all[j]) + dist(all[i], all[j + 1]) < dist(all[i - 1], all[i]) + dist(all[j], all[j + 1]) - 1) { all.splice(i, j - i + 1, ...all.slice(i, j + 1).reverse()); again = true; }
+      }
+    }
+    return all.slice(1, -1);
+  }
+
+  const pure = { order, ring, snap, loop, parsePlan, aiPrompt, resolve, move };
   if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = pure; return; }
 
   // ================= Oberfläche =================
@@ -150,7 +165,7 @@
         : `${chips('dauer', [[30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1½ h'], [120, '2 h'], [180, '3 h']], c.h * 60 + c.m)}<label class="tpIn">oder genau <input type="number" inputmode="numeric" min="0" max="12" data-in="h" value="${c.h}"> Std <input type="number" inputmode="numeric" min="0" max="59" data-in="m" value="${c.m}"> Min</label>`);
     const area = `<div class="tpL">Wo</div>${chips('area', [['land', 'Außerhalb der Stadt'], ['stadt', 'Nur Stadt, interessante Straßen'], ['mix', 'Gemischt']], c.area)}`;
     if (tab === 'rund') {
-      return size + area + `<div class="tpL">Richtung</div>${chips('dir', DIRS.map((d) => [d[0], d[1]]), c.dir)}<button class="act pri" data-do="loop">🔄 Rundkurs planen</button>` + resultHTML();
+      return `<button class="act" data-do="pick">📍 Selbst Punkte auf der Karte antippen</button>` + size + area + `<div class="tpL">Richtung</div>${chips('dir', DIRS.map((d) => [d[0], d[1]]), c.dir)}<button class="act pri" data-do="loop">🔄 Rundkurs planen</button>` + resultHTML();
     }
     if (tab === 'ki') {
       return size + area + `<label class="tpIn col">Besondere Wünsche<input type="text" data-in="wish" value="${esc(c.wish)}" placeholder="z. B. Seen, Burgen, kein Kopfsteinpflaster"></label>`
@@ -161,25 +176,21 @@
     const saved = load('tachoImports', []);
     return `<button class="act pri" data-do="file">📥 GPX-Datei wählen</button><div class="tpHint">Touren, Tracks (auch Offroad) und Wegpunkte aus Komoot, Calimoto, BaseCamp und anderen Planern. Tracks werden genau so gefahren, wie sie gezeichnet sind.</div>`
       + (wpts.length ? `<div class="tpL">Wegpunkte (antippen = hinfahren)</div>` + wpts.map((w, i) => `<button class="tpRow" data-wpt="${i}">📍 ${esc(w.name || 'Punkt ' + (i + 1))}</button>`).join('') : '')
-      + (saved.length ? `<div class="tpL">Gespeicherte Touren</div>` + saved.map((s, i) => `<div class="tpSaved"><button class="tpRow" data-load="${i}"><b>${esc(s.n)}</b><small>${km(s.len)}${s.w && s.w.length ? ' · ' + s.w.length + ' Wegpunkte' : ''}</small></button><button data-rev="${i}" aria-label="Rückwärts fahren">⇄</button><button data-del="${i}" aria-label="Löschen">🗑</button></div>`).join('') : '');
+      + (saved.length ? `<div class="tpL">Gespeicherte Touren</div>` + saved.map((s, i) => `<div class="tpSaved"><button class="tpRow" data-load="${i}"><b>${esc(s.n)}</b><small>${km(s.len)}${s.w && s.w.length ? ' · ' + s.w.length + ' Wegpunkte' : ''}</small></button><button data-see="${i}" aria-label="Auf Karte ansehen">🗺</button><button data-rev="${i}" aria-label="Rückwärts fahren">⇄</button><button data-del="${i}" aria-label="Löschen">🗑</button></div>`).join('') : '');
   }
   function resultHTML() {
     if (!result) return '';
     const r = result.rt, c = cfg(), want = c.by === 'km' ? c.km * 1000 : (c.h * 60 + c.m) * 60, got = c.by === 'km' ? r.len : r.dur;
     return `<div class="tpRes"><b>${km(r.len)} · ${dur(r.dur)}</b>${result.loop && want && Math.abs(got / want - 1) > 0.15 ? '<small class="bad">Weicht vom Wunsch ab – „Andere Variante“ probieren.</small>' : ''}`
       + `<canvas id="tpMap"></canvas>${result.names.length ? `<small>Vorbei an: ${esc(result.names.join(', '))}</small>` : ''}`
-      + `<button class="act pri" data-do="go">▶ Losfahren</button>${result.loop ? '<button class="act" data-do="loop">Andere Variante</button>' : ''}</div>`;
+      + `<button class="act pri" data-do="map">🗺 Auf Karte ansehen (Richtung &amp; Orte)</button><button class="act" data-do="go">▶ Losfahren</button>${result.loop ? '<button class="act" data-do="loop">Andere Variante</button>' : ''}</div>`;
   }
   function drawMap() {
     const cv = $('#tpMap'); if (!cv || !result) return;
-    const sh = result.rt.shape, W = cv.clientWidth || 300, Hh = cv.clientHeight || 180, d = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * d; cv.height = Hh * d; const g = cv.getContext('2d'); g.scale(d, d);
-    let a = 90, b = -90, l = 180, r = -180; sh.forEach((p) => { a = Math.min(a, p.lat); b = Math.max(b, p.lat); l = Math.min(l, p.lon); r = Math.max(r, p.lon); });
-    const k = Math.cos((a + b) / 2 * RAD), sc = Math.min((W - 24) / Math.max(1e-6, (r - l) * k), (Hh - 24) / Math.max(1e-6, b - a));
-    const P = (p) => [W / 2 + (p.lon - (l + r) / 2) * k * sc, Hh / 2 - (p.lat - (a + b) / 2) * sc];
-    g.strokeStyle = '#2f8bff'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); sh.forEach((p, i) => { const [x, y] = P(p); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
-    const [x, y] = P(sh[0]); g.fillStyle = '#3ddc97'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
+    window.RouteMap.mini(cv, result.rt);
+    cv.onclick = showMap;
   }
+  function showMap() { if (result) window.RouteMap.open(viewOf(result)); }
   function render() {
     const s = $('#tpSheet'); if (!s) return;
     const box = s.querySelector('.tpBox'), top = box.scrollTop;
@@ -211,11 +222,14 @@
     if (d.set) { const c = cfg(); if (d.set === 'dauer') { c.h = Math.floor(+d.v / 60); c.m = +d.v % 60; } else c[d.set] = d.set === 'km' ? +d.v : d.v; store('tachoPlan', c); result = null; return render(); }
     if (d.do === 'loop') return planLoop();
     if (d.do === 'go') return go(result);
+    if (d.do === 'map') return showMap();
+    if (d.do === 'pick') return showPicker();
     if (d.do === 'copy') return copyPrompt();
     if (d.do === 'paste') return fromText($('#tpPaste').value);
     if (d.do === 'file') return importFile();
     if (d.wpt != null) { const w = wpts[+d.wpt]; close(); return H.navigate({ lat: w.lat, lon: w.lon, name: w.name || 'Wegpunkt' }); }
     const saved = load('tachoImports', []);
+    if (d.see != null) return seeSaved(saved[+d.see]);
     if (d.load != null || d.rev != null) return driveSaved(saved[+(d.load != null ? d.load : d.rev)], d.rev != null);
     if (d.del != null && window.confirm('„' + saved[+d.del].n + '“ löschen?')) { saved.splice(+d.del, 1); store('tachoImports', saved); render(); }
   }
@@ -286,6 +300,40 @@
     wpts = s.w || [];
     const r = window.NavPlus.routeFromPoints(pts, s.n); close();
     return window.NavPlus.startRoute(r, s.n + (reverse ? ' (rückwärts)' : ''));
+  }
+
+  // Wegpunkte auf der Karte antippen, daraus einen Rundkurs bauen
+  function showPicker() {
+    const p = load('tachoPick', { pts: [], sort: true });
+    window.RouteMap.open({
+      fetch: H.fetch,
+      pick: {
+        points: p.pts, sort: p.sort, start: H.here(), order,
+        onChange: (pts, sort) => store('tachoPick', { pts, sort }),
+        onBuild: async (start, via) => {
+          const c = costing(), opt = c === 'pedestrian' ? undefined : Object.assign({ use_highways: 0 }, c === 'motorcycle' ? { use_trails: 0.1 } : {});
+          let rt;
+          try { rt = await Nav.through([start].concat(via, [start]), H.fetch, { costing: c, opt }); }
+          catch (_) { throw new Error('Keine Route gefunden. Liegt ein Punkt abseits von Straßen? Bitte verschieben.'); }
+          const r = { rt, names: [], name: 'Eigener Rundkurs', pick: true };
+          result = r; tab = 'rund'; render();
+          return viewOf(r);
+        }
+      }
+    });
+    return 'Tippe die Punkte auf der Karte an.';
+  }
+  function viewOf(r) {
+    return {
+      rt: r.rt, name: r.name, fetch: H.fetch, onGo: () => go(r), onEdit: r.pick ? showPicker : null,
+      onAlt: r.loop ? async () => { await planLoop(); return result && result !== r ? viewOf(result) : null; } : null
+    };
+  }
+
+  function seeSaved(s) {
+    if (!s) return;
+    const r = window.NavPlus.routeFromPoints(s.pts.map((p) => ({ lat: p[0], lon: p[1] })), s.n);
+    window.RouteMap.open({ rt: r.rt, name: s.n, fetch: H.fetch, onGo: () => driveSaved(s, false) });
   }
 
   // Sprachbefehl „Rundkurs 50 Kilometer“ / „Rundkurs 2 Stunden“

@@ -565,7 +565,7 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 #tpSheet[hidden]{display:none}
 .tpBox{width:min(640px,100%);max-height:92vh;overflow:auto;background:#0b1626;border:1px solid #2f8bff66;border-radius:22px 22px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));color:#fff}
 .tpHead{display:flex;align-items:center;justify-content:space-between} .tpHead b{font-size:21px}
-.tpHead button,.tpSaved>button[data-rev],.tpSaved>button[data-del]{width:48px;min-height:48px;border-radius:12px;border:1px solid #ffffff44;background:#14233d;color:#fff;font-size:20px;flex:none}
+.tpHead button,.tpSaved>button[data-rev],.tpSaved>button[data-del],.tpSaved>button[data-see]{width:48px;min-height:48px;border-radius:12px;border:1px solid #ffffff44;background:#14233d;color:#fff;font-size:20px;flex:none}
 #tpTabs{display:flex;gap:6px;margin:10px 0} #tpTabs button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:15px;font-weight:700}
 #tpTabs button.on,.tpChip.on{background:#2f8bff;border-color:#2f8bff}
 .tpL{margin:12px 0 6px;font-weight:700;opacity:.8}
@@ -576,9 +576,9 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 .tpBox .act{width:100%;margin-top:10px}
 .tpHint{font-size:13px;opacity:.7;margin-top:6px}
 .tpRes{margin-top:14px;border-top:1px solid #ffffff22;padding-top:10px} .tpRes>b{font-size:24px;display:block} .tpRes small{display:block;opacity:.8;margin-top:4px}
-#tpMap{width:100%;height:190px;display:block;background:#08111f;border-radius:12px;margin-top:8px}
+#tpMap{width:100%;height:220px;cursor:pointer;display:block;background:#08111f;border-radius:12px;margin-top:8px}
 .tpRow{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#14233d;color:#fff;font-size:16px;margin-top:8px} .tpRow small{display:block;opacity:.7}
-.tpSaved{display:flex;gap:6px;align-items:stretch} .tpSaved .tpRow{flex:1;min-width:0} .tpSaved>button[data-rev],.tpSaved>button[data-del]{margin-top:8px}
+.tpSaved{display:flex;gap:6px;align-items:stretch} .tpSaved .tpRow{flex:1;min-width:0} .tpSaved>button[data-rev],.tpSaved>button[data-del],.tpSaved>button[data-see]{margin-top:8px}
 #tpMsg{margin-top:10px;font-weight:700;color:#3ddc97} #tpMsg.bad,.tpRes small.bad{color:#ffb020}
 
 /* HUD */
@@ -614,3 +614,39 @@ body.nv-voll.land #nsMapW #nsSpd{left:calc(min(46%,580px) + 22px)}
 /* Kopfzeile hochkant: nicht breiter als der Bildschirm */
 body.port #app{grid-template-columns:minmax(0,1fr)}
 @media (max-width:440px){body.port #bar{gap:5px} body.port #bar .chip{padding:5px 8px;gap:5px;min-width:0;overflow:hidden}}
+
+/* Strecke auf der Karte ansehen */
+#rmap{position:fixed;inset:0;z-index:75;background:#0b1626;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#rmap[hidden]{display:none}
+#rmap button{border-radius:12px;border:1px solid #ffffff44;background:#14233d;color:#fff;font-size:16px;min-height:44px;padding:0 12px}
+#rmap button.pri,#rmap .rmTabs button.on{background:#2f8bff;border-color:#2f8bff;font-weight:700}
+#rmap [hidden]{display:none!important}
+.rmHead{display:flex;align-items:center;gap:8px;padding:6px 8px;flex:none}
+.rmHead>button{flex:none}
+.rmT{flex:1;min-width:0} .rmT b,.rmT small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rmT b{font-size:19px} .rmT small{font-size:13px;opacity:.75}
+.rmBody{flex:1;min-height:0;display:flex}
+.rmMap{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
+.rmMap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.rmZoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px} #rmap .rmZoom button{width:46px;min-height:46px;font-size:22px;padding:0;background:#0b1626e6}
+#rmap .rmPlay{position:absolute;left:8px;bottom:8px;background:#0b1626e6;font-weight:700;min-height:48px}
+.rmNow{position:absolute;left:8px;top:8px;right:64px;max-width:360px;background:#0b1626ee;border-radius:12px;padding:8px 12px;pointer-events:none} .rmNow b{font-size:17px;display:block} .rmNow span{display:block;font-size:15px}
+.rmSide{width:270px;flex:none;display:flex;flex-direction:column;min-height:0;border-left:1px solid #ffffff22}
+.rmTabs{display:flex;gap:6px;padding:6px 8px;flex:none} #rmap .rmTabs button{flex:1;padding:0 6px;font-size:15px}
+.rmList{overflow:auto;flex:1;min-height:0;padding:0 8px 8px}
+#rmap .rmRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:6px;padding:8px 10px;min-height:52px}
+.rmRow i{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:17px} .rmRow i svg{width:30px;height:30px}
+.rmRow span{min-width:0} .rmRow b{display:block;font-size:16px;overflow-wrap:anywhere} .rmRow small{display:block;opacity:.7;font-size:13px}
+.rmHint{padding:12px 4px;opacity:.75;font-size:14px} #rmap .rmRetry{display:block;margin-top:8px}
+@media (orientation:portrait){
+  .rmBody{flex-direction:column}
+  .rmSide{width:auto;height:36%;border-left:0;border-top:1px solid #ffffff22}
+  .rmHead{flex-wrap:wrap} .rmT{flex-basis:calc(100% - 60px)} .rmHead>[data-rm=alt],.rmHead>[data-rm=go]{flex:1}
+}
+.rmPick{overflow:auto;flex:1;min-height:0;padding:8px}
+#rmap .rmBuild{width:100%;min-height:52px;font-size:18px} #rmap button:disabled{opacity:.45}
+.rmInfo{font-size:15px;margin:8px 0} .rmMsg{color:#ffb020;font-weight:700;font-size:14px;margin-bottom:8px}
+.rmTwo{display:flex;gap:6px} .rmTwo button{flex:1}
+.rmCk{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:15px} .rmCk input{flex:none}
+.rmFind{display:flex;gap:6px} .rmFind input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#08111f;color:#fff;font-size:16px} #rmap .rmFind button{flex:none;width:46px;padding:0}
+.rmPt{display:flex;gap:6px;margin-top:6px} #rmap .rmGoPt{flex:1;min-width:0;text-align:left} .rmGoPt i{font-style:normal;font-weight:800;margin-right:10px} #rmap .rmPt>button+button{flex:none;width:46px;padding:0}
+@media (orientation:portrait){ .rmSide{height:42%} }

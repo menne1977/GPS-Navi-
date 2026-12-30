@@ -241,7 +241,7 @@
     $('nsMenu').addEventListener('click', onMenu);
     $('nsGo').onclick = () => search($('nsQ').value);
     $('nsQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') search($('nsQ').value); });
-    window.addEventListener('popstate', () => { if (N.open) { N.open = false; N.srch = false; $('navscreen').hidden = true; layout(); } });
+    window.addEventListener('popstate', () => { if (root.RouteMap && root.RouteMap.isOpen()) return; if (N.open) { N.open = false; N.srch = false; $('navscreen').hidden = true; layout(); } });
     $('nsRes').addEventListener('click', (e) => {
       const s = e.target.closest('[data-save]'); const h = e.target.closest('[data-i]');
       if (s) { const r = N.results[+s.dataset.ri]; if (r) { setPlace(s.dataset.save, r); A.toast({ home: 'Als Zuhause gespeichert.', work: 'Als Arbeit gespeichert.', fav: 'Als Favorit gespeichert.' }[s.dataset.save], 3000); } return; }
@@ -428,7 +428,7 @@
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (tilesOn()) { const hw = W / 2 / sc / k, hh = H / 2 / sc; if (MapTiles.draw(g, P2, { s: my - hh, n: my + hh, w: mx - hw, e: mx + hw }, 111320 / sc, tileDim())) MapTiles.credit(g, W, H); }
     const order = p.res.alts.map((_, i) => i).filter((i) => i !== p.sel).concat(p.sel);
-    order.forEach((i) => { const rt = p.res.alts[i], on = i === p.sel; g.strokeStyle = on ? '#ffffff' : '#00000088'; g.lineWidth = on ? 10 : 8; g.beginPath(); rt.shape.forEach((q, j) => { const [x, y] = P2(q.lat, q.lon); if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.strokeStyle = on ? ALTC[i] : ALTC[i] + '88'; g.lineWidth = on ? 6 : 5; g.stroke(); });
+    order.forEach((i) => { const rt = p.res.alts[i], on = i === p.sel; g.strokeStyle = on ? '#ffffff' : '#00000088'; g.lineWidth = on ? 10 : 8; g.beginPath(); rt.shape.forEach((q, j) => { const [x, y] = P2(q.lat, q.lon); if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.strokeStyle = on ? ALTC[i] : ALTC[i] + '88'; g.lineWidth = on ? 6 : 5; g.stroke(); if (on && root.RouteMap) root.RouteMap.arrows(g, rt.shape.map((q) => P2(q.lat, q.lon)), W, H, 60); });
     const s0 = p.res.alts[0].shape[0], e0 = p.res.alts[0].shape[p.res.alts[0].shape.length - 1];
     let [x, y] = P2(s0.lat, s0.lon); g.fillStyle = th.car; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     [x, y] = P2(e0.lat, e0.lon); g.fillStyle = th.pin; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⚑', x, y + 1);
