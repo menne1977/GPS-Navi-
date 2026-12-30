@@ -74,7 +74,7 @@ body.land #hero{--sg:calc(var(--hs)*min(17vw,30vh))}
 .tile .v small{font-size:.42em;color:var(--mut);font-weight:500;margin-left:3px}
 .tile .s{font-size:calc(var(--ts)*12px);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.dim .v{color:var(--mut)}
-.tile .arrow{width:calc(var(--ts)*44px);height:calc(var(--ts)*44px);flex:none}
+.tile .arrow{width:min(calc(var(--ts)*44px),1.4em);height:min(calc(var(--ts)*44px),1.4em);flex:none} .tile .l,.tile .s{flex:none}
 .tile.rose .v{display:flex;align-items:center;gap:10px}
 #empty{color:var(--mut);font-size:14px;padding:14px;grid-column:1/-1}
 
@@ -611,3 +611,6 @@ body.nv-vor.port #navmini{flex-wrap:wrap} body.nv-vor.port #navmini .nvvor{order
 #nsMapW #nsZoom button{pointer-events:auto}
 #nsMapW #nsSpd{left:10px;right:auto;bottom:var(--nv-b,8px)}
 body.nv-voll.land #nsMapW #nsSpd{left:calc(min(46%,580px) + 22px)}
+/* Kopfzeile hochkant: nicht breiter als der Bildschirm */
+body.port #app{grid-template-columns:minmax(0,1fr)}
+@media (max-width:440px){body.port #bar{gap:5px} body.port #bar .chip{padding:5px 8px;gap:5px;min-width:0;overflow:hidden}}

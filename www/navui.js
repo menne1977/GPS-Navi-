@@ -223,7 +223,7 @@
       <div id="nsTop"><div id="nsBan" class="nvBan"></div><canvas class="nvvor" id="nsVor"></canvas><button id="nsClose" aria-label="Zurück zum Tacho">✕</button></div>
       <div id="nsSearch"><div class="nsSL"><div id="nsHead"><button id="nsBack" aria-label="Zurück zum Tacho">←</button><b>Wohin?</b><small id="nsGps"></small></div><div class="nsQRow"><input id="nsQ" type="search" placeholder="Adresse, Ort oder Name" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button id="nsGo" class="act pri" aria-label="Ziel suchen">🔍</button></div><div id="nsRes"></div><div id="nsPlaces"></div><div id="nsOff"></div></div><div class="nsSR"><div class="nsSec">Einstellungen</div><div id="nsOpt" class="nsOptBox"></div></div></div>
       <div id="nsPrev" hidden><div class="npHead"><button id="npBack" aria-label="Zurück">←</button><span><b id="npTitle"></b><small id="npSub"></small></span></div><div class="npMapW"><canvas id="npMap"></canvas></div><div class="npSide"><div id="npList"></div><div class="npBtns"><button id="npCancel" class="act">Abbrechen</button><button id="npGo" class="act pri">Los</button></div></div></div>
-      <div id="nsMapW"><canvas id="nsMap"></canvas><div id="nsZoom"><button data-z="in" aria-label="Näher">＋</button><button data-z="out" aria-label="Weiter weg">－</button><button data-z="more" id="nsMore" aria-label="Mehr Knöpfe">☰</button><button data-z="rot" id="nsRot" aria-label="Karte drehen: Fahrtrichtung oben, rechts, unten, links">⬆</button><button data-z="set" aria-label="Einstellungen">⚙</button><div id="nsMoreB"><button data-z="auto" id="nsZa">A</button><button data-z="ori" id="nsOri" aria-label="Kartenausrichtung">🧭</button><button data-z="ctr" id="nsCtr" aria-label="Karte zentrieren">🎯</button><button data-z="off" aria-label="Route offline speichern">💾</button><button data-z="end" id="nsEnd" aria-label="Route beenden">⛔</button><button data-z="col" aria-label="Kartenfarbe">🎨</button><button data-z="car" aria-label="Zurück zum Auto">🚗</button><button data-z="alt" aria-label="Andere Route">🔀</button><button data-z="share" aria-label="Ankunft teilen">📤</button><button data-z="walk" aria-label="Zu Fuß weiter">🚶</button><button data-z="park" aria-label="Hier geparkt">🅿</button></div></div><div id="nsSet" hidden><div class="nsSetH"><b>Einstellungen</b><button id="nsSetX" aria-label="Schließen">✕</button></div><div class="nsOptBox"></div></div></div>
+      <div id="nsMapW"><canvas id="nsMap"></canvas><div id="nsZoom"><button data-z="in" aria-label="Näher">＋</button><button data-z="out" aria-label="Weiter weg">－</button><button data-z="more" id="nsMore" aria-label="Mehr Knöpfe">☰</button><button data-z="rot" id="nsRot" aria-label="Fahrtrichtung wieder nach oben">⬆</button><button data-z="set" aria-label="Einstellungen">⚙</button><div id="nsMoreB"><button data-z="auto" id="nsZa">A</button><button data-z="ori" id="nsOri" aria-label="Kartenausrichtung">🧭</button><button data-z="ctr" id="nsCtr" aria-label="Karte zentrieren">🎯</button><button data-z="off" aria-label="Route offline speichern">💾</button><button data-z="end" id="nsEnd" aria-label="Route beenden">⛔</button><button data-z="col" aria-label="Kartenfarbe">🎨</button><button data-z="car" aria-label="Zurück zum Auto">🚗</button><button data-z="alt" aria-label="Andere Route">🔀</button><button data-z="share" aria-label="Ankunft teilen">📤</button><button data-z="walk" aria-label="Zu Fuß weiter">🚶</button><button data-z="park" aria-label="Hier geparkt">🅿</button></div></div><div id="nsSet" hidden><div class="nsSetH"><b>Einstellungen</b><button id="nsSetX" aria-label="Schließen">✕</button></div><div class="nsOptBox"></div></div></div>
       <div id="nsSpd"><div class="spL"><b id="spLim">–</b></div><div class="spV"><b id="spVal">0</b><small>km/h</small></div></div>
       <div id="nsLive"><div><b id="lvSpeed">0</b><small id="lvUnit">km/h</small></div><div><b id="lvLimit">–</b><small>Limit</small></div><div><b id="lvAlt">–</b><small id="lvAltN">Höhe</small></div><div><b id="lvDir">–</b><small>Richtung</small></div></div>
       <div id="nsBot"><button id="nsSrch" class="nsIc" aria-label="Neues Ziel suchen"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="nsBM"><b id="nsDur">–</b><small><span id="nsRem">–</span> · <span id="nsEta">–</span></small></div><button id="nsDots" class="nsIc" aria-label="Menü"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="6" cy="6" r="3" fill="#fff"/><circle cx="18" cy="6" r="3" fill="#fff"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="18" r="3" fill="#fff"/></svg></button></div>
@@ -268,12 +268,11 @@
       else if (z === 'col') { const ks = Object.keys(THEMES); setTheme(ks[(ks.indexOf(A.S.navMap || 'nacht') + 1) % ks.length]); A.toast('Karte: ' + theme().n, 1500); }
       else if (z === 'more') { A.S.navMore = !A.S.navMore; persist(); moreBtns(); }
       else if (z === 'set') { renderOpts(); $('nsSet').hidden = !$('nsSet').hidden; }
-      else if (z === 'rot') setDir(null); else if (z === 'ori') setOrient(null); else if (z === 'ctr') recenter(); else if (z === 'off') saveOffline(); else if (z === 'end') stop(true);
+      else if (z === 'rot') { setOrient('heading'); setDir('up'); } else if (z === 'ori') setOrient(null); else if (z === 'ctr') recenter(); else if (z === 'off') saveOffline(); else if (z === 'end') stop(true);
       else if (z === 'car') backToCar(); else if (z === 'alt') altRoute(); else if (z === 'share') shareEta();
       else if (z === 'walk') walkOn(); else if (z === 'park') saveHere('park');
     });
     pinch($('nsMap')); moreBtns();
-    window.addEventListener('resize', () => { if (N.open) { draw(); if (N.prev) drawOverview(); } });
     renderOpts(); renderPlaces();
   }
 
@@ -668,7 +667,14 @@
   }
   function onFix() {
     tick(); if (N.open && !N.route) gpsInfo();
-    if (A.R.lat != null) { const sn = X().snap !== 'aus' && N.st && N.st.snap && !N.st.off ? N.st.snap : null; if (sn && sn.hd != null) { A.R.routeHd = sn.hd; A.R.routeHdT = Date.now(); } N.fx = { t: performance.now(), lat: sn ? sn.lat : A.R.lat, lon: sn ? sn.lon : A.R.lon, sp: (A.R.speed || 0) / 3.6, hd: A.heading() }; }
+    if (A.R.lat != null) {
+      const sn = X().snap !== 'aus' && N.st && N.st.snap && !N.st.off ? N.st.snap : null, sp = (A.R.speed || 0) / 3.6;
+      if (sn && sn.hd != null) { A.R.routeHd = sn.hd; A.R.routeHdT = Date.now(); }
+      // Kurs entgegen der Route (gewendet, falsche Richtung): dann zählt der echte GPS-Kurs
+      const gps = A.R.heading != null && Date.now() - A.R.headT < 5000 ? A.R.heading : null;
+      const against = !!(sn && sn.hd != null && gps != null && Math.abs(((gps - sn.hd + 540) % 360) - 180) > 100);
+      N.fx = { t: performance.now(), lat: sn ? sn.lat : A.R.lat, lon: sn ? sn.lon : A.R.lon, sp, rt: N.route, s: sn && !against ? N.st.along : null };
+    }
     live();
   }
   // ---------- Flüssige Ansicht: zwischen den GPS-Punkten weiterrechnen ----------
@@ -685,24 +691,37 @@
     const m = orient() === 'north' ? 'Karte: Norden oben.' : 'Karte: Fahrtrichtung oben.'; A.toast(m, 1800); return m;
   }
   function recenter() { N.pan = { x: 0, y: 0 }; updCtr(); draw(); return 'Karte zentriert.'; }
-  function updCtr() { const b = $('nsCtr'); if (b) b.classList.toggle('on', Math.abs(N.pan.x) + Math.abs(N.pan.y) > 8); const o = $('nsOri'); if (o) o.textContent = orient() === 'north' ? '⬆N' : '🧭'; const r = $('nsRot'); if (r) r.textContent = DIRS[dirK()][2]; }
+  function updCtr() { const b = $('nsCtr'); if (b) b.classList.toggle('on', Math.abs(N.pan.x) + Math.abs(N.pan.y) > 8); const o = $('nsOri'); if (o) o.textContent = orient() === 'north' ? '⬆N' : '🧭'; const r = $('nsRot'); if (r) { r.textContent = DIRS[dirK()][2]; r.hidden = dirK() === 'up' && orient() !== 'north'; } }
   let rafOn = false, lastF = 0;
   function frame(ts) {
     if (!(N.open && N.route)) { rafOn = false; return; }
-    if (ts - lastF > 33) { lastF = ts; if (N.panT && Date.now() - N.panT > 15000 && (N.pan.x || N.pan.y)) { N.pan = { x: 0, y: 0 }; updCtr(); } draw(); }
+    if (ts - lastF > 24) { lastF = ts; if (N.panT && Date.now() - N.panT > 15000 && (N.pan.x || N.pan.y)) { N.pan = { x: 0, y: 0 }; updCtr(); } draw(); }
     requestAnimationFrame(frame);
   }
   function startLoop() { if (!rafOn) { rafOn = true; requestAnimationFrame(frame); } }
-  // geschätzte aktuelle Lage und weich nachgeführte Richtung
+  // geschätzte aktuelle Lage und weich nachgeführte Richtung (Fahrtrichtung bleibt oben)
+  const brgTo = (p, q) => { const k = Math.cos(p.lat * Math.PI / 180), x = (q.lon - p.lon) * k, y = q.lat - p.lat; return Math.hypot(x, y) * 111320 < 1.5 ? null : (Math.atan2(x, y) * 180 / Math.PI + 360) % 360; };
   function viewPos() {
     const f = N.fx; if (!f) return { lat: A.R.lat, lon: A.R.lon, hd: A.heading() };
-    let lat = f.lat, lon = f.lon;
-    const dt = Math.min(1.3, (performance.now() - f.t) / 1000);
-    if (f.sp > 1 && f.hd != null) { const d = f.sp * dt, a = f.hd * Math.PI / 180; lat += Math.cos(a) * d / 111320; lon += Math.sin(a) * d / (111320 * Math.cos(f.lat * Math.PI / 180)); }
-    const tgt = f.hd == null ? (N.view ? N.view.hd : 0) : f.hd; let h = N.view ? N.view.hd : tgt;
-    let df = ((tgt - h + 540) % 360) - 180; if (Math.abs(df) > 0.3) h = (h + df * 0.12 + 360) % 360;
+    const now = performance.now(), dt = Math.min(1.5, (now - f.t) / 1000), el = Math.min(0.25, (now - (N.viewT || 0)) / 1000); N.viewT = now;
+    let lat = f.lat, lon = f.lon, tgt = null;
+    if (f.s != null && f.rt && f.rt === N.route && root.Ahead) {
+      // auf der Route: entlang der Straße weiterrechnen, Richtung ein kleines Stück voraus ablesen
+      const s = Math.min(f.rt.len, f.s + (f.sp > 1 ? f.sp * dt : 0));
+      if (N.vs == null || N.vsRt !== f.rt || Math.abs(s - N.vs) > 80) { N.vs = s; N.vsRt = f.rt; N.vh = null; } else N.vs += (s - N.vs) * (1 - Math.exp(-el / 0.18));
+      const p = Ahead.at(f.rt, N.vs); lat = p.lat; lon = p.lon;
+      if (f.sp > 1 || N.vh == null) { const b = brgTo(p, Ahead.at(f.rt, N.vs + Math.max(10, Math.min(25, f.sp * 0.9)))); if (b != null) N.vh = b; }
+      tgt = onFoot() && f.sp <= 1 ? A.heading() : N.vh;
+    } else {
+      N.vs = null; tgt = A.heading();
+      if (f.sp > 1 && tgt != null) { const d = f.sp * dt, a = tgt * Math.PI / 180; lat += Math.cos(a) * d / 111320; lon += Math.sin(a) * d / (111320 * Math.cos(f.lat * Math.PI / 180)); }
+    }
+    if (tgt == null) tgt = A.heading();
+    let h = N.view && N.view.hd != null ? N.view.hd : tgt;
+    if (tgt != null) { const df = ((tgt - h + 540) % 360) - 180; h = (h + df * (1 - Math.exp(-el / 0.28)) + 360) % 360; }
     N.view = { lat, lon, hd: h }; return N.view;
   }
+  const onFoot = () => !!(N.route && N.ropts && N.ropts.veh === 'fuss');
 
   function repeat() {
     if (!N.st) return 'Keine Navigation aktiv.';
@@ -780,7 +799,7 @@
     const cv = $('nsMap'); if (!cv || $('nsMapW').hidden || !N.route) return;
     const th = theme();
     const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(50, r.width), H = Math.max(50, r.height);
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = th.bg; g.fillRect(0, 0, W, H);
     if (A.R.lat == null) return; const vp = viewPos(), lat = vp.lat, lon = vp.lon; if (lat == null) return;
     const walk = N.ropts && N.ropts.veh === 'fuss';
@@ -856,6 +875,11 @@
     return { navdist: Nav.fmtDist(s.dNext), navturn: s.arrow, navstreet: s.street || s.text || '', navremain: Nav.fmtDist(s.remain), navdur: Nav.fmtTime(s.remainT), naveta: eta(s.remainT), navactive: true };
   }
 
-  function init(api) { A = api; build(); applyLook(); layout(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitMap()); ['nsTop', 'nsLive', 'nsBot', 'nsMapW'].forEach((id) => ro.observe($(id))); } if (window.MapTiles) MapTiles.onLoad(() => { if (N.prev) drawOverview(); else if (N.open) draw(); }); if (root.NavPlus) NavPlus.init({ A, N, X, opts, here, fromHere, start, commit, layout, speak: (t) => speak(t), draw: () => draw() }); }
-  root.NavUI = { veh: () => opts().veh, ahead: () => !!root.Ahead && look().vor !== 'aus', prevGo, prevCancel, jamYes, jamNo, setX, setSpeech, setLook, look, navState, dock, backToCar, altRoute, shareEta, setOrient, setDir, recenter, saveOffline, startOffline, setAvoid: (id, on) => { const o = opts(); const l = on ? (o.avoid.includes(id) ? o.avoid : o.avoid.concat(id)) : o.avoid.filter((x) => x !== id); setOpt({ avoid: l }); return l; }, zoomIn: () => zoom(0.55), zoomOut: () => zoom(1.8), zoomAuto: () => { N.zoomAuto = true; draw(); }, setOpt, opts, setTheme, init, show, hide, go, start, stop, onFix, repeat, info, vals, search, saveHere, walkOn, resolve, places: P, active: () => !!N.route, isOpen: () => N.open };
+  function init(api) {
+    A = api;
+    // einmalig: Fahrtrichtung oben als Grundeinstellung (alte, versehentlich verstellte Werte zurücksetzen)
+    if (A.S.navUpV !== 1) { A.S.navUpV = 1; A.S.navDir = 'up'; A.S.navOrient = 'heading'; persist(); }
+    window.addEventListener('resize', () => { N.pan = { x: 0, y: 0 }; fitMap(); if (N.prev) drawOverview(); else if (N.open) draw(); });
+    build(); updCtr(); applyLook(); layout(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitMap()); ['nsTop', 'nsLive', 'nsBot', 'nsMapW'].forEach((id) => ro.observe($(id))); } if (window.MapTiles) MapTiles.onLoad(() => { if (N.prev) drawOverview(); else if (N.open) draw(); }); if (root.NavPlus) NavPlus.init({ A, N, X, opts, here, fromHere, start, commit, layout, speak: (t) => speak(t), draw: () => draw() }); }
+  root.NavUI = { onFoot, view: () => N.view, veh: () => opts().veh, ahead: () => !!root.Ahead && look().vor !== 'aus', prevGo, prevCancel, jamYes, jamNo, setX, setSpeech, setLook, look, navState, dock, backToCar, altRoute, shareEta, setOrient, setDir, recenter, saveOffline, startOffline, setAvoid: (id, on) => { const o = opts(); const l = on ? (o.avoid.includes(id) ? o.avoid : o.avoid.concat(id)) : o.avoid.filter((x) => x !== id); setOpt({ avoid: l }); return l; }, zoomIn: () => zoom(0.55), zoomOut: () => zoom(1.8), zoomAuto: () => { N.zoomAuto = true; draw(); }, setOpt, opts, setTheme, init, show, hide, go, start, stop, onFix, repeat, info, vals, search, saveHere, walkOn, resolve, places: P, active: () => !!N.route, isOpen: () => N.open };
 })(window);

@@ -139,7 +139,7 @@
     }
     if (/^(beende|beenden|stoppe|stopp|breche|brich|schalte)\s+(die |das )?(navigation|navi|route|zielführung)( ab| aus)?$|^navigation (beenden|stoppen|aus)$/.test(s)) return { act: 'navstop' };
     if (/wie weit (ist es )?noch|wie lange noch|wann (bin|sind) (ich|wir) da|ankunftszeit|restweg/.test(s)) return { act: 'navinfo' };
-    if (/(wiederhole|noch ?mal|noch einmal|sag).*(ansage|abbiegung|abbiegen|anweisung)|^nächste abbiegung$|^was jetzt$/.test(s)) return { act: 'navrepeat' };
+    if (/(wiederhole|noch ?mal|noch einmal|sag).*(ansage|abbiegung|abbiegen|anweisung)|(ansage|abbiegung|anweisung).*(wiederhol|noch ?mal|noch einmal)|^wiederhol(e|en)?$|wo muss ich (jetzt )?(abbiegen|hin|lang)|^nächste abbiegung$|^was jetzt$/.test(s)) return { act: 'navrepeat' };
     if (/^(zeige|zeig|öffne|öffnen)\s+(mir )?(die )?(karte|navigation|navi|route)$/.test(s)) return { act: 'navshow' };
     if ((m = s.match(/^(navigiere|navigation|route|fahre|bring mich|leite mich)\s*(mich )?(nach|zu|zum|zur)\s+(.+)$/))) return { act: 'navto', q: m[4] };
 

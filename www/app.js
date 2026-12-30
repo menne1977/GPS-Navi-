@@ -143,7 +143,7 @@
     R.speed = v; R.acc = c.accuracy;
     heroTarget = v * fu(); // Tempo sofort anzeigen, vor der schweren Auswertung
     if (Math.abs(heroTarget - heroShown) > 40 || heroShown === 0) heroShown = heroTarget;
-    if (c.heading != null && !isNaN(c.heading) && v > 6) { R.heading = c.heading; R.headT = Date.now(); }
+    if (c.heading != null && !isNaN(c.heading) && v > 6) { R.heading = c.heading; R.headT = Date.now(); R.hdP = { lat: c.latitude, lon: c.longitude }; }
     else if (v > 6 && R.hdP && c.accuracy < 30) { const dd = hav2(R.hdP.lat, R.hdP.lon, c.latitude, c.longitude); if (dd > 12) { R.heading = brg2(R.hdP, { lat: c.latitude, lon: c.longitude }); R.headT = Date.now(); R.hdP = { lat: c.latitude, lon: c.longitude }; } }
     if (!R.hdP || v <= 6) R.hdP = { lat: c.latitude, lon: c.longitude };
     if (c.msl != null || c.ell != null) { R.altMsl = c.msl; R.altEll = c.ell; R.altApprox = false; }
@@ -217,12 +217,19 @@
     if (h != null) R.compass = h;
   }
   addEventListener('deviceorientationabsolute', (e) => ori(e, true)); addEventListener('deviceorientation', (e) => ori(e, false));
-  // Fahrtrichtung: im Fahren der GPS-Kurs (bei Navigation die Richtung der Strasse),
-  // beim Stehen bleibt die letzte Richtung 90 s stehen, erst danach der Kompass.
+  // Fahrtrichtung: im Fahren die Richtung der Route (oder der GPS-Kurs), im Stand bleibt die letzte
+  // Fahrtrichtung stehen. Der Handy-Kompass zählt nur zu Fuß oder solange noch nie gefahren wurde,
+  // sonst würde sich die Karte beim Drehen des Handys mitdrehen.
+  const angD = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const onFoot = () => !!(window.NavUI && NavUI.onFoot && NavUI.onFoot());
   const headingRaw = () => {
-    if (R.routeHd != null && Date.now() - R.routeHdT < 3000 && R.speed > 6) return R.routeHd;
-    if (R.heading != null && Date.now() - R.headT < 90000) return R.heading;
-    return R.compass != null ? R.compass : null;
+    const now = Date.now(), gps = R.heading != null && now - R.headT < 5000 ? R.heading : null;
+    let route = R.routeHd != null && now - R.routeHdT < 3000 ? R.routeHd : null;
+    if (route != null && gps != null && angD(gps, route) > 100) route = null; // fährt entgegen der Route
+    if (onFoot()) return R.compass != null ? R.compass : route != null ? route : gps;
+    if (R.speed > 6) { const h = route != null ? route : gps; if (h != null) { R.hdHold = h; return h; } }
+    if (R.hdHold != null) return R.hdHold;
+    return route != null ? route : R.compass != null ? R.compass : null;
   };
   const headingNow = () => R.hd != null ? R.hd : headingRaw();
 

@@ -42,7 +42,7 @@ public class GnssPlugin extends Plugin {
     private SensorEventListener compassListener;
     private long compassT = 0;
     private float declination = 0f;
-    private final float[] rot = new float[9], rot2 = new float[9], ori = new float[3];
+    private final float[] rot = new float[9];
 
     /** Schnelle Ortung: GPS-Sensor direkt, jede Sekunde oder schneller, mit Höhe über NN (aus NMEA) und über dem Ellipsoid. */
     @PluginMethod
@@ -147,13 +147,14 @@ public class GnssPlugin extends Plugin {
                 SensorManager.getRotationMatrixFromVector(rot, e.values);
                 int r = Surface.ROTATION_0;
                 try { r = ((WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation(); } catch (Exception ignore) { /* 0 */ }
-                int ax = SensorManager.AXIS_X, ay = SensorManager.AXIS_Z;
-                if (r == Surface.ROTATION_90) { ax = SensorManager.AXIS_Z; ay = SensorManager.AXIS_MINUS_X; }
-                else if (r == Surface.ROTATION_180) { ax = SensorManager.AXIS_MINUS_X; ay = SensorManager.AXIS_MINUS_Z; }
-                else if (r == Surface.ROTATION_270) { ax = SensorManager.AXIS_MINUS_Z; ay = SensorManager.AXIS_X; }
-                SensorManager.remapCoordinateSystem(rot, ax, ay, rot2);
-                SensorManager.getOrientation(rot2, ori);
-                double az = Math.toDegrees(ori[0]) + declination;
+                // Blickrichtung (Rückseite) plus Oberkante des Bildschirms: stimmt aufrecht, schräg und flach liegend
+                float ux = rot[1], uy = rot[4];
+                if (r == Surface.ROTATION_90) { ux = rot[0]; uy = rot[3]; }
+                else if (r == Surface.ROTATION_180) { ux = -rot[1]; uy = -rot[4]; }
+                else if (r == Surface.ROTATION_270) { ux = -rot[0]; uy = -rot[3]; }
+                double ost = ux - rot[2], nord = uy - rot[5];
+                if (Math.hypot(ost, nord) < 0.2) return; // keine brauchbare Richtung
+                double az = Math.toDegrees(Math.atan2(ost, nord)) + declination;
                 az = (az % 360 + 360) % 360;
                 JSObject o = new JSObject();
                 o.put("h", az);
