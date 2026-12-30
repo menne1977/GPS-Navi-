@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * Sprachassistent.
  * Aktivierungswort: kleines Offline-Sprachmodell (Vosk) hört nur auf das einstellbare Aktivierungswort (Standard "Tacho", ohne Internet).
  * Danach hört die Android-Spracherkennung (Google) EINMAL auf den Befehl; anschließend wartet wieder das Aktivierungswort.
- * Sprachausgabe: Android-TTS auf dem Medien-Kanal mit einstellbarer Lautstärke.
+ * Sprachausgabe: Android-TTS auf dem Medien-Kanal (Anteil der Medienlautstärke einstellbar).
  * Ereignisse: "wake", "speech" {text, alts}, "state" {listening, speaking, error, info}, "spoke" {via}.
  */
 @CapacitorPlugin(name = "Voice", permissions = {
@@ -354,8 +354,6 @@ public class VoicePlugin extends Plugin {
     }
 
     // ---------- Audiofokus + Lautstärke ----------
-    private int savedVol = -1;
-
     private void takeFocus() {
         try {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -373,28 +371,6 @@ public class VoicePlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 26 && focusReq != null) am().abandonAudioFocusRequest(focusReq);
             else am().abandonAudioFocus(null);
         } catch (Exception ignored) { }
-    }
-
-    // Medienlautstärke während der Ansage auf den eingestellten Wert setzen, danach zurück
-    private void raiseVolume() {
-        if (pVolume <= 0) return;
-        try {
-            int max = am().getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-            int cur = am().getStreamVolume(AudioManager.STREAM_MUSIC);
-            int want = Math.max(1, Math.round(max * pVolume / 100f));
-            if (want != cur) {
-                if (savedVol < 0) savedVol = cur;
-                am().setStreamVolume(AudioManager.STREAM_MUSIC, want, 0);
-            }
-        } catch (Exception e) {
-            emitState("Lautstärke nicht änderbar (Nicht-stören aktiv?)");
-        }
-    }
-
-    private void restoreVolume() {
-        if (savedVol < 0) return;
-        try { am().setStreamVolume(AudioManager.STREAM_MUSIC, savedVol, 0); } catch (Exception ignored) { }
-        savedVol = -1;
     }
 
     private static AudioAttributes attrs() {
@@ -530,11 +506,12 @@ public class VoicePlugin extends Plugin {
         tts.stop();
         emitState(null);
         takeFocus();
-        raiseVolume();
         applyVoice();
         main.postDelayed(() -> { if (speaking && token == tk) speechFinished(tk); }, 9000 + pText.length() * 120L);
         Bundle b = new Bundle();
-        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+        // Nur die Ansage selbst leiser/lauter stellen; die Systemlautstärke bleibt unangetastet,
+        // sonst blendet Android bei jeder Ansage den Lautstärke-Balken ein.
+        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.max(0.1f, Math.min(1f, pVolume / 100f)));
         b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
         int r = tts.speak(pText, TextToSpeech.QUEUE_FLUSH, b, "say:" + tk);
         if (r != TextToSpeech.SUCCESS) {
@@ -547,7 +524,6 @@ public class VoicePlugin extends Plugin {
         main.post(() -> {
             if (token != tk || !speaking) return;
             speaking = false;
-            restoreVolume();
             dropFocus();
             emitState(null);
             if (wantListen) main.postDelayed(this::startWake, 700);
@@ -559,7 +535,6 @@ public class VoicePlugin extends Plugin {
         wantListen = false;
         stopWake();
         killRec();
-        restoreVolume();
         dropFocus();
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
     }

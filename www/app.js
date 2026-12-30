@@ -977,7 +977,7 @@
       ${chk('wake', 'Aktivierungswort immer bereit', 'Mikrofon-Knopf lange drücken schaltet auch um')}
       <div class="row"><label>Aktivierungswort</label><input type="text" id="wakeWord" value="${S.wakeWord}" style="width:140px"></div>
       ${chk('replies', 'Antworten sprechen')}${chk('navVoice', 'Navi-Ansagen')}
-      <div class="row"><label>Lautstärke</label><input type="range" min="10" max="100" step="5" value="${S.vol}" data-k="vol"></div>
+      <div class="row"><label>Ansagen (% der Medienlautstärke)</label><input type="range" min="10" max="100" step="5" value="${S.vol}" data-k="vol"></div>
       ${chk('bt', 'Bluetooth-Headset als Mikrofon')}
       <div class="info">Tippe auf 🎙 und sprich, oder sage das Aktivierungswort. Die Erkennung braucht Internet und das deutsche Sprachpaket der Google-App.</div>`);
     h += det('data', 'Daten und Sensoren', () => `
