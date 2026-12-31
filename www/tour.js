@@ -431,8 +431,9 @@
     return window.NavPlus.startRoute({ rt, start, dest: { name, lat: last.lat, lon: last.lon } }, name);
   }
   async function importFile() {
-    const f = await window.Creator.pickFile('.gpx,application/gpx+xml,application/xml,text/xml'); if (!f) return;
-    try { await useGpx(await f.text(), f.name); } catch (e) { const m = 'GPX: ' + ((e && e.message) || e); status(m, true); H.toast(m, 6000); }
+    // ohne Filter: Android graut .gpx-Dateien sonst oft aus
+    const f = await window.Creator.pickFile(''); if (!f) return;
+    try { const text = await f.text(); if (!/<gpx[\s>]/i.test(text)) throw new Error('„' + f.name + '“ ist keine GPX-Datei'); await useGpx(text, f.name.replace(/\.xml$/i, '')); } catch (e) { const m = 'GPX: ' + ((e && e.message) || e); status(m, true); H.toast(m, 6000); }
   }
   function driveSaved(s, reverse) {
     if (!s) return;
